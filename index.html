@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Master Command App</title>
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Master%20Command%20App%22%2C%22short_name%22%3A%22MasterApp%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%230f172a%27%2F%253E%253Cpath%2520d%3D%27M144%20368V144l112%20112%20112-112v224%27%2520stroke%3D%27%2338bdf8%27%2520stroke-width%3D%2748%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2520fill%3D%27none%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .header-title h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header-title span { font-size: 0.75rem; color: var(--text-muted); }
+    .icon-btn {
+      background: var(--surface-alt);
+      border: none;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Main Content Area */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+    .tab-view { display: none; animation: fadeIn 0.15s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .space-between { justify-content: space-between; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+
+    /* List Items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .list-item.done .item-text { text-decoration: line-through; color: var(--text-muted); }
+    .checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+    .list-item.done .checkbox { background: var(--accent); color: #0f172a; }
+    .item-text { flex: 1; font-size: 0.95rem; word-break: break-word; }
+
+    /* Filter Pills */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    /* Status Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .badge-scheduled { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+    .badge-due { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .badge-done { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+
+    /* Calculator */
+    .calc-display {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+    .calc-expr { font-size: 0.85rem; color: var(--text-muted); min-height: 1.2em; }
+    .calc-val { font-size: 2rem; font-weight: 700; word-break: break-all; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .calc-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 16px 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .calc-btn.op { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .calc-btn.eq { background: var(--accent); color: #0f172a; }
+    .calc-btn:active { filter: brightness(1.2); }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+    .nav-btn .icon { font-size: 1.3rem; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+    }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    .small-muted { font-size: 0.8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>Master Command</h1>
+      <span id="liveDate"></span>
+    </div>
+    <button class="icon-btn" onclick="openBackupModal()">Backup / Data</button>
+  </header>
+
+  <main>
+    <!-- 1. DAILY TRACKER -->
+    <section id="tab-tracker" class="tab-view active">
+      <div class="card">
+        <div class="row space-between">
+          <div>
+            <strong id="trackerProgressText">0 / 0 Completed</strong>
+            <div class="small-muted">Streak: <span id="trackerStreak">0</span> days</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="resetTrackerDay()">New Day Reset</button>
+        </div>
+        <div class="progress-track">
+          <div id="trackerProgressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 12px;">
+        <input id="trackerInput" type="text" placeholder="Add daily task..." onkeydown="if(event.key==='Enter') addTrackerItem()" />
+        <button class="btn" onclick="addTrackerItem()">Add</button>
+      </div>
+
+      <div id="trackerList"></div>
+    </section>
+
+    <!-- 2. MAINTENANCE LOG -->
+    <section id="tab-maint" class="tab-view">
+      <div class="pills" id="maintFilters">
+        <div class="pill active" onclick="setMaintFilter('All', this)">All</div>
+        <div class="pill" onclick="setMaintFilter('Vehicle', this)">Vehicle</div>
+        <div class="pill" onclick="setMaintFilter('E-Bike', this)">E-Bike</div>
+        <div class="pill" onclick="setMaintFilter('Home', this)">Home</div>
+        <div class="pill" onclick="setMaintFilter('Tech', this)">Tech</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom: 8px;">
+          <input id="maintTitle" type="text" placeholder="Task (e.g. Tire pressure, Chain lube)" />
+        </div>
+        <div class="row">
+          <select id="maintCat">
+            <option value="Vehicle">Vehicle</option>
+            <option value="E-Bike">E-Bike</option>
+            <option value="Home">Home</option>
+            <option value="Tech">Tech</option>
+          </select>
+          <input id="maintNote" type="text" placeholder="Due / Mileage note" />
+          <button class="btn" onclick="addMaintItem()">Add</button>
+        </div>
+      </div>
+
+      <div id="maintList"></div>
+    </section>
+
+    <!-- 3. GEAR / PACKING CHECKLIST -->
+    <section id="tab-gear" class="tab-view">
+      <div class="card">
+        <div class="row space-between" style="margin-bottom: 8px;">
+          <select id="gearListSelect" onchange="switchGearList(this.value)" style="flex:1;"></select>
+          <button class="btn btn-secondary btn-sm" onclick="createGearList()">+ List</button>
+          <button class="btn btn-secondary btn-sm" onclick="unpackAllGear()">Unpack All</button>
+        </div>
+        <div class="row space-between">
+          <span class="small-muted" id="gearProgressText">0 / 0 Packed</span>
+          <span class="small-muted" id="gearPctText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="gearProgressBar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom: 12px;">
+        <input id="gearInput" type="text" placeholder="Add gear item..." onkeydown="if(event.key==='Enter') addGearItem()" />
+        <button class="btn" onclick="addGearItem()">Add</button>
+      </div>
+
+      <div id="gearList"></div>
+    </section>
+
+    <!-- 4. CALCULATOR -->
+    <section id="tab-calc" class="tab-view">
+      <div class="pills">
+        <div class="pill active" onclick="switchCalcMode('std', this)">Standard</div>
+        <div class="pill" onclick="switchCalcMode('conv', this)">Converter</div>
+        <div class="pill" onclick="switchCalcMode('tip', this)">Tip / Split</div>
+      </div>
+
+      <!-- Standard Calc -->
+      <div id="calc-std">
+        <div class="calc-display">
+          <div class="calc-expr" id="calcExpr"></div>
+          <div class="calc-val" id="calcVal">0</div>
+        </div>
+        <div class="calc-grid">
+          <button class="calc-btn op" onclick="calcClear()">C</button>
+          <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
+          <button class="calc-btn op" onclick="calcInput('%')">%</button>
+          <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+          <button class="calc-btn" onclick="calcInput('7')">7</button>
+          <button class="calc-btn" onclick="calcInput('8')">8</button>
+          <button class="calc-btn" onclick="calcInput('9')">9</button>
+          <button class="calc-btn op" onclick="calcInput('*')">×</button>
+          <button class="calc-btn" onclick="calcInput('4')">4</button>
+          <button class="calc-btn" onclick="calcInput('5')">5</button>
+          <button class="calc-btn" onclick="calcInput('6')">6</button>
+          <button class="calc-btn op" onclick="calcInput('-')">−</button>
+          <button class="calc-btn" onclick="calcInput('1')">1</button>
+          <button class="calc-btn" onclick="calcInput('2')">2</button>
+          <button class="calc-btn" onclick="calcInput('3')">3</button>
+          <button class="calc-btn op" onclick="calcInput('+')">+</button>
+          <button class="calc-btn" style="grid-column: span 2;" onclick="calcInput('0')">0</button>
+          <button class="calc-btn" onclick="calcInput('.')">.</button>
+          <button class="calc-btn eq" onclick="calcEqual()">=</button>
+        </div>
+      </div>
+
+      <!-- Unit Converter -->
+      <div id="calc-conv" style="display:none;">
+        <div class="card">
+          <label class="small-muted">Conversion Type</label>
+          <select id="convType" onchange="runConvert()" style="margin: 6px 0 12px;">
+            <option value="mi-km">Miles ↔ Kilometers</option>
+            <option value="lb-kg">Pounds ↔ Kilograms</option>
+            <option value="f-c">°Fahrenheit ↔ °Celsius</option>
+            <option value="in-cm">Inches ↔ Centimeters</option>
+          </select>
+          <label class="small-muted" id="convLabelA">Miles</label>
+          <input id="convInputA" type="number" step="any" placeholder="0" oninput="runConvert('a')" style="margin: 4px 0 12px;" />
+          <label class="small-muted" id="convLabelB">Kilometers</label>
+          <input id="convInputB" type="number" step="any" placeholder="0" oninput="runConvert('b')" style="margin-top: 4px;" />
+        </div>
+      </div>
+
+      <!-- Tip / Split -->
+      <div id="calc-tip" style="display:none;">
+        <div class="card">
+          <label class="small-muted">Bill Amount ($)</label>
+          <input id="tipBill" type="number" step="0.01" placeholder="0.00" oninput="runTip()" style="margin: 4px 0 10px;" />
+          <div class="row" style="margin-bottom: 10px;">
+            <div style="flex:1;">
+              <label class="small-muted">Tip %</label>
+              <input id="tipPct" type="number" value="18" oninput="runTip()" />
+            </div>
+            <div style="flex:1;">
+              <label class="small-muted">Split (People)</label>
+              <input id="tipPeople" type="number" min="1" value="1" oninput="runTip()" />
+            </div>
+          </div>
+          <div class="row space-between" style="padding-top:10px; border-top:1px solid var(--border);">
+            <div><div class="small-muted">Tip</div><strong id="tipOut">$0.00</strong></div>
+            <div><div class="small-muted">Total</div><strong id="tipTotal">$0.00</strong></div>
+            <div><div class="small-muted">Per Person</div><strong id="tipEach" style="color:var(--accent);">$0.00</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('tracker', this)"><span class="icon">✓</span>Tracker</button>
+    <button class="nav-btn" onclick="switchTab('maint', this)"><span class="icon">🔧</span>Maint</button>
+    <button class="nav-btn" onclick="switchTab('gear', this)"><span class="icon">🎒</span>Gear</button>
+    <button class="nav-btn" onclick="switchTab('calc', this)"><span class="icon">🧮</span>Calc</button>
+  </nav>
+
+  <!-- Backup Modal -->
+  <div id="backupModal" class="modal-backdrop" onclick="if(event.target===this) closeBackupModal()">
+    <div class="modal">
+      <h2>Backup & Restore Data</h2>
+      <p class="small-muted" style="margin-bottom: 8px;">Copy this JSON to save a backup, or paste a previous backup below to restore it.</p>
+      <textarea id="backupArea" rows="6" style="font-family: monospace; font-size: 0.8rem; margin-bottom: 10px;"></textarea>
+      <div class="row space-between">
+        <button class="btn btn-sm" onclick="importBackup()">Restore JSON</button>
+        <button class="btn btn-danger btn-sm" onclick="resetAllData()">Reset Defaults</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeBackupModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'master_command_app_v1';
+
+    const defaultState = {
+      trackerStreak: 1,
+      tracker: [
+        { id: 1, text: 'Morning coffee & hydration', done: false },
+        { id: 2, text: 'Check inbox / daily schedule', done: false },
+        { id: 3, text: 'Feed Meow & check water', done: false }
+      ],
+      maint: [
+        { id: 1, title: 'Check tire pressure', cat: 'Vehicle', note: '33-35 PSI cold', status: 'Scheduled' },
+        { id: 2, title: 'Clean & lube chain', cat: 'E-Bike', note: 'Every ~150 miles', status: 'Due Soon' },
+        { id: 3, title: 'Laptop battery calibration', cat: 'Tech', note: 'Full discharge/charge cycle', status: 'Done' }
+      ],
+      activeGearList: 'Travel / Daypack',
+      gearLists: {
+        'Travel / Daypack': [
+          { id: 1, text: 'Phone & power bank', packed: false },
+          { id: 2, text: 'Charging cables & adapter', packed: false },
+          { id: 3, text: 'Sunglasses', packed: false }
+        ],
+        'Airsoft / Field': [
+          { id: 1, text: 'Eye protection & mask', packed: false },
+          { id: 2, text: 'Tracer unit & charged batteries', packed: false },
+          { id: 3, text: 'BBs & mags', packed: false }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let maintFilter = 'All';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultState));
+      } catch {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Header date
+    document.getElementById('liveDate').textContent = new Date().toLocaleDateString(undefined, {
+      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+    });
+
+    // Tab Navigation
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- 1. TRACKER ---
+    function renderTracker() {
+      const list = document.getElementById('trackerList');
+      list.innerHTML = '';
+      const total = state.tracker.length;
+      const done = state.tracker.filter(t => t.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('trackerProgressText').textContent = `${done} / ${total} Completed`;
+      document.getElementById('trackerStreak').textContent = state.trackerStreak;
+      document.getElementById('trackerProgressBar').style.width = pct + '%';
+
+      state.tracker.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'list-item' + (item.done ? ' done' : '');
+        el.innerHTML = `
+          <div class="checkbox" onclick="toggleTracker(${item.id})">${item.done ? '✓' : ''}</div>
+          <div class="item-text">${escapeHtml(item.text)}</div>
+          <button class="btn btn-secondary btn-sm" onclick="deleteTracker(${item.id})">✕</button>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function addTrackerItem() {
+      const input = document.getElementById('trackerInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.tracker.push({ id: Date.now(), text, done: false });
+      input.value = '';
+      saveState(); renderTracker();
+    }
+
+    function toggleTracker(id) {
+      const item = state.tracker.find(t => t.id === id);
+      if (item) { item.done = !item.done; saveState(); renderTracker(); }
+    }
+
+    function deleteTracker(id) {
+      state.tracker = state.tracker.filter(t => t.id !== id);
+      saveState(); renderTracker();
+    }
+
+    function resetTrackerDay() {
+      const allDone = state.tracker.length > 0 && state.tracker.every(t => t.done);
+      if (allDone) state.trackerStreak++;
+      state.tracker.forEach(t => t.done = false);
+      saveState(); renderTracker();
+    }
+
+    // --- 2. MAINTENANCE ---
+    function setMaintFilter(cat, el) {
+      maintFilter = cat;
+      document.querySelectorAll('#maintFilters .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderMaint();
+    }
+
+    function renderMaint() {
+      const list = document.getElementById('maintList');
+      list.innerHTML = '';
+      const filtered = maintFilter === 'All' ? state.maint : state.maint.filter(m => m.cat === maintFilter);
+
+      filtered.forEach(item => {
+        const badgeClass = item.status === 'Done' ? 'badge-done' : (item.status === 'Due Soon' ? 'badge-due' : 'badge-scheduled');
+        const el = document.createElement('div');
+        el.className = 'list-item';
+        el.innerHTML = `
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:0.95rem;">${escapeHtml(item.title)}</div>
+            <div class="small-muted">${escapeHtml(item.cat)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
+          </div>
+          <span class="badge ${badgeClass}" onclick="cycleMaintStatus(${item.id})">${item.status}</span>
+          <button class="btn btn-secondary btn-sm" onclick="deleteMaint(${item.id})">✕</button>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function addMaintItem() {
+      const title = document.getElementById('maintTitle').value.trim();
+      const cat = document.getElementById('maintCat').value;
+      const note = document.getElementById('maintNote').value.trim();
+      if (!title) return;
+      state.maint.unshift({ id: Date.now(), title, cat, note, status: 'Scheduled' });
+      document.getElementById('maintTitle').value = '';
+      document.getElementById('maintNote').value = '';
+      saveState(); renderMaint();
+    }
+
+    function cycleMaintStatus(id) {
+      const item = state.maint.find(m => m.id === id);
+      if (!item) return;
+      const order = ['Scheduled', 'Due Soon', 'Done'];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState(); renderMaint();
+    }
+
+    function deleteMaint(id) {
+      state.maint = state.maint.filter(m => m.id !== id);
+      saveState(); renderMaint();
+    }
+
+    // --- 3. GEAR ---
+    function renderGear() {
+      const select = document.getElementById('gearListSelect');
+      const names = Object.keys(state.gearLists);
+      if (!state.gearLists[state.activeGearList]) state.activeGearList = names[0];
+
+      select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === state.activeGearList ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+
+      const items = state.gearLists[state.activeGearList] || [];
+      const packed = items.filter(i => i.packed).length;
+      const pct = items.length ? Math.round((packed / items.length) * 100) : 0;
+
+      document.getElementById('gearProgressText').textContent = `${packed} / ${items.length} Packed`;
+      document.getElementById('gearPctText').textContent = `${pct}%`;
+      document.getElementById('gearProgressBar').style.width = pct + '%';
+
+      const list = document.getElementById('gearList');
+      list.innerHTML = '';
+      items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'list-item' + (item.packed ? ' done' : '');
+        el.innerHTML = `
+          <div class="checkbox" onclick="toggleGear(${item.id})">${item.packed ? '✓' : ''}</div>
+          <div class="item-text">${escapeHtml(item.text)}</div>
+          <button class="btn btn-secondary btn-sm" onclick="deleteGear(${item.id})">✕</button>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function switchGearList(name) {
+      state.activeGearList = name;
+      saveState(); renderGear();
+    }
+
+    function createGearList() {
+      const name = prompt('New packing list name:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.gearLists[clean]) state.gearLists[clean] = [];
+      state.activeGearList = clean;
+      saveState(); renderGear();
+    }
+
+    function addGearItem() {
+      const input = document.getElementById('gearInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.gearLists[state.activeGearList].push({ id: Date.now(), text, packed: false });
+      input.value = '';
+      saveState(); renderGear();
+    }
+
+    function toggleGear(id) {
+      const item = state.gearLists[state.activeGearList].find(i => i.id === id);
+      if (item) { item.packed = !item.packed; saveState(); renderGear(); }
+    }
+
+    function deleteGear(id) {
+      state.gearLists[state.activeGearList] = state.gearLists[state.activeGearList].filter(i => i.id !== id);
+      saveState(); renderGear();
+    }
+
+    function unpackAllGear() {
+      state.gearLists[state.activeGearList].forEach(i => i.packed = false);
+      saveState(); renderGear();
+    }
+
+    // --- 4. CALCULATOR ---
+    function switchCalcMode(mode, el) {
+      document.querySelectorAll('#tab-calc .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('calc-std').style.display = mode === 'std' ? 'block' : 'none';
+      document.getElementById('calc-conv').style.display = mode === 'conv' ? 'block' : 'none';
+      document.getElementById('calc-tip').style.display = mode === 'tip' ? 'block' : 'none';
+    }
+
+    let calcBuffer = '';
+    function calcInput(val) {
+      calcBuffer += val;
+      document.getElementById('calcVal').textContent = calcBuffer || '0';
+    }
+    function calcClear() {
+      calcBuffer = '';
+      document.getElementById('calcExpr').textContent = '';
+      document.getElementById('calcVal').textContent = '0';
+    }
+    function calcBackspace() {
+      calcBuffer = calcBuffer.slice(0, -1);
+      document.getElementById('calcVal').textContent = calcBuffer || '0';
+    }
+    function calcEqual() {
+      if (!calcBuffer) return;
+      try {
+        const expr = calcBuffer.replace(/[^0-9+\-*/.%()]/g, '');
+        const res = Function('"use strict";return (' + expr + ')')();
+        document.getElementById('calcExpr').textContent = calcBuffer + ' =';
+        calcBuffer = String(Number(res.toFixed(8)));
+        document.getElementById('calcVal').textContent = calcBuffer;
+      } catch {
+        document.getElementById('calcVal').textContent = 'Error';
+        calcBuffer = '';
+      }
+    }
+
+    function runConvert(src) {
+      const type = document.getElementById('convType').value;
+      const a = document.getElementById('convInputA');
+      const b = document.getElementById('convInputB');
+      const la = document.getElementById('convLabelA');
+      const lb = document.getElementById('convLabelB');
+
+      const labels = {
+        'mi-km': ['Miles', 'Kilometers'],
+        'lb-kg': ['Pounds', 'Kilograms'],
+        'f-c': ['°Fahrenheit', '°Celsius'],
+        'in-cm': ['Inches', 'Centimeters']
+      };
+      la.textContent = labels[type][0];
+      lb.textContent = labels[type][1];
+
+      if (!src) { a.value = ''; b.value = ''; return; }
+      const val = parseFloat(src === 'a' ? a.value : b.value);
+      if (isNaN(val)) { (src === 'a' ? b : a).value = ''; return; }
+
+      let out = 0;
+      if (type === 'mi-km') out = src === 'a' ? val * 1.60934 : val / 1.60934;
+      if (type === 'lb-kg') out = src === 'a' ? val * 0.453592 : val / 0.453592;
+      if (type === 'f-c') out = src === 'a' ? (val - 32) * 5/9 : (val * 9/5) + 32;
+      if (type === 'in-cm') out = src === 'a' ? val * 2.54 : val / 2.54;
+      (src === 'a' ? b : a).value = Number(out.toFixed(2));
+    }
+
+    function runTip() {
+      const bill = parseFloat(document.getElementById('tipBill').value) || 0;
+      const pct = parseFloat(document.getElementById('tipPct').value) || 0;
+      const people = Math.max(1, parseInt(document.getElementById('tipPeople').value) || 1);
+      const tip = bill * (pct / 100);
+      const total = bill + tip;
+      document.getElementById('tipOut').textContent = '$' + tip.toFixed(2);
+      document.getElementById('tipTotal').textContent = '$' + total.toFixed(2);
+      document.getElementById('tipEach').textContent = '$' + (total / people).toFixed(2);
+    }
+
+    // --- BACKUP MODAL ---
+    function openBackupModal() {
+      document.getElementById('backupArea').value = JSON.stringify(state, null, 2);
+      document.getElementById('backupModal').classList.add('open');
+    }
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.remove('open');
+    }
+    function importBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backupArea').value);
+        if (!parsed.tracker || !parsed.maint || !parsed.gearLists) throw new Error('Invalid');
+        state = parsed;
+        saveState();
+        renderAll();
+        closeBackupModal();
+      } catch {
+        alert('Invalid backup JSON.');
+      }
+    }
+    function resetAllData() {
+      if (!confirm('Reset all lists and logs back to defaults?')) return;
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      renderAll();
+      closeBackupModal();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderAll() { renderTracker(); renderMaint(); renderGear(); }
+    renderAll();
+  </script>
+</body>
+</html>
