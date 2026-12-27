@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Master Command App</title>
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Master%20Command%20App%22%2C%22short_name%22%3A%22MasterApp%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%27112%27%2520fill%3D%27%230f172a%27%2F%253E%253Cpath%2520d%3D%27M144%20368V144l112%20112%20112-112v224%27%2520stroke%3D%27%2338bdf8%27%2520stroke-width%3D%2748%27%2520stroke-linecap%3D%27round%27%2520stroke-linejoin%3D%27round%27%2520fill%3D%27none%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #0f172a;
@@ -80,6 +80,7 @@
     }
     .row { display: flex; gap: 8px; align-items: center; }
     .space-between { justify-content: space-between; }
+    .wrap { flex-wrap: wrap; }
     input, select, textarea {
       width: 100%;
       background: var(--bg);
@@ -103,8 +104,9 @@
       white-space: nowrap;
     }
     .btn-secondary { background: var(--surface-alt); color: var(--text); }
+    .btn-success { background: rgba(34, 197, 94, 0.18); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.35); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     /* Progress Bar */
     .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
@@ -122,6 +124,17 @@
       border-radius: 10px;
       margin-bottom: 8px;
     }
+    .batt-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .batt-item.overdue { border-color: rgba(245, 158, 11, 0.6); }
     .list-item.done .item-text { text-decoration: line-through; color: var(--text-muted); }
     .checkbox {
       width: 22px;
@@ -158,13 +171,15 @@
     .badge {
       padding: 4px 8px;
       border-radius: 6px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       text-transform: uppercase;
+      white-space: nowrap;
     }
     .badge-scheduled { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
-    .badge-due { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .badge-due { background: rgba(245, 158, 11, 0.18); color: var(--warning); }
+    .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .badge-done { background: rgba(34, 197, 94, 0.15); color: var(--success); }
 
     /* Calculator */
@@ -213,13 +228,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      font-size: 0.75rem;
+      gap: 3px;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-      padding: 4px 12px;
+      padding: 4px 8px;
     }
-    .nav-btn .icon { font-size: 1.3rem; }
+    .nav-btn .icon { font-size: 1.25rem; }
     .nav-btn.active { color: var(--accent); }
 
     /* Modal */
@@ -243,7 +258,7 @@
       padding: 18px;
     }
     .modal h2 { font-size: 1.1rem; margin-bottom: 10px; }
-    .small-muted { font-size: 0.8rem; color: var(--text-muted); }
+    .small-muted { font-size: 0.78rem; color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -334,7 +349,52 @@
       <div id="gearList"></div>
     </section>
 
-    <!-- 4. CALCULATOR -->
+    <!-- 4. BATTERY INVENTORY -->
+    <section id="tab-batt" class="tab-view">
+      <div class="card">
+        <div class="row space-between">
+          <div>
+            <strong id="battSummaryText">0 Batteries Tracked</strong>
+            <div class="small-muted" id="battAlertText">0 overdue (30+ days)</div>
+          </div>
+          <span class="badge badge-due">30-Day Flag</span>
+        </div>
+      </div>
+
+      <div class="pills" id="battFilters">
+        <div class="pill active" onclick="setBattFilter('All', this)">All</div>
+        <div class="pill" onclick="setBattFilter('Standard Removable', this)">Standard (AA/AAA)</div>
+        <div class="pill" onclick="setBattFilter('Proprietary Removable', this)">Prop. Removable</div>
+        <div class="pill" onclick="setBattFilter('Proprietary Internal', this)">Prop. Internal</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom: 8px;">
+          <input id="battDevice" type="text" placeholder="Device (e.g. AceTech Lighter BT, Mouse)" />
+        </div>
+        <div class="row" style="margin-bottom: 8px;">
+          <input id="battType" type="text" placeholder="Battery type (e.g. AA NiMH x4, 48V Pack)" />
+        </div>
+        <div class="row" style="margin-bottom: 8px;">
+          <select id="battClass">
+            <option value="Standard Removable">Standard Removable (AA/AAA/etc.)</option>
+            <option value="Proprietary Removable">Proprietary Removable Pack</option>
+            <option value="Proprietary Internal">Proprietary Internal (Built-in)</option>
+          </select>
+        </div>
+        <div class="row">
+          <div style="flex:1;">
+            <label class="small-muted">Last Charged</label>
+            <input id="battDate" type="date" />
+          </div>
+          <button class="btn" style="align-self:flex-end;" onclick="addBattItem()">Add</button>
+        </div>
+      </div>
+
+      <div id="battList"></div>
+    </section>
+
+    <!-- 5. CALCULATOR -->
     <section id="tab-calc" class="tab-view">
       <div class="pills">
         <div class="pill active" onclick="switchCalcMode('std', this)">Standard</div>
@@ -417,6 +477,7 @@
     <button class="nav-btn active" onclick="switchTab('tracker', this)"><span class="icon">✓</span>Tracker</button>
     <button class="nav-btn" onclick="switchTab('maint', this)"><span class="icon">🔧</span>Maint</button>
     <button class="nav-btn" onclick="switchTab('gear', this)"><span class="icon">🎒</span>Gear</button>
+    <button class="nav-btn" onclick="switchTab('batt', this)"><span class="icon">🔋</span>Batt</button>
     <button class="nav-btn" onclick="switchTab('calc', this)"><span class="icon">🧮</span>Calc</button>
   </nav>
 
@@ -436,6 +497,28 @@
 
   <script>
     const STORAGE_KEY = 'master_command_app_v1';
+
+    function todayISO() {
+      const d = new Date();
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d - tz).toISOString().slice(0, 10);
+    }
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      const tz = d.getTimezoneOffset() * 60000;
+      return new Date(d - tz).toISOString().slice(0, 10);
+    }
+
+    const defaultBatteries = [
+      { id: 101, device: 'Heybike Mars 2.0', type: '48V 12.8Ah Li-ion Pack', mount: 'Proprietary Removable', lastCharged: daysAgoISO(12), status: 'Charged', charges: 1 },
+      { id: 102, device: 'MSI Creator M14 A13VF', type: 'Internal Li-Polymer Pack', mount: 'Proprietary Internal', lastCharged: daysAgoISO(51), status: 'Needs Charge', charges: 1 },
+      { id: 103, device: 'AceTech Lighter BT Tracer', type: 'Internal Micro-USB Li-ion', mount: 'Proprietary Internal', lastCharged: daysAgoISO(34), status: 'Needs Charge', charges: 1 },
+      { id: 104, device: 'Ryobi Power Tools', type: '18V ONE+ Li-ion Pack', mount: 'Proprietary Removable', lastCharged: daysAgoISO(18), status: 'In Use', charges: 1 },
+      { id: 105, device: 'Spare AA Pool', type: 'AA NiMH Rechargeable (x4)', mount: 'Standard Removable', lastCharged: daysAgoISO(38), status: 'Needs Charge', charges: 1 },
+      { id: 106, device: 'Spare AAA Pool', type: 'AAA NiMH Rechargeable (x4)', mount: 'Standard Removable', lastCharged: daysAgoISO(6), status: 'Charged', charges: 1 }
+    ];
 
     const defaultState = {
       trackerStreak: 1,
@@ -461,16 +544,23 @@
           { id: 2, text: 'Tracer unit & charged batteries', packed: false },
           { id: 3, text: 'BBs & mags', packed: false }
         ]
-      }
+      },
+      batteries: defaultBatteries
     };
 
     let state = loadState();
     let maintFilter = 'All';
+    let battFilter = 'All';
 
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultState));
+        if (!saved) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed.batteries)) {
+          parsed.batteries = JSON.parse(JSON.stringify(defaultBatteries));
+        }
+        return parsed;
       } catch {
         return JSON.parse(JSON.stringify(defaultState));
       }
@@ -480,10 +570,11 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Header date
+    // Header date & default battery date input
     document.getElementById('liveDate').textContent = new Date().toLocaleDateString(undefined, {
       weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
     });
+    document.getElementById('battDate').value = todayISO();
 
     // Tab Navigation
     function switchTab(id, btn) {
@@ -664,7 +755,122 @@
       saveState(); renderGear();
     }
 
-    // --- 4. CALCULATOR ---
+    // --- 4. BATTERY INVENTORY ---
+    function daysSince(dateStr) {
+      if (!dateStr) return null;
+      const then = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.max(0, Math.floor((now - then) / 86400000));
+    }
+
+    function setBattFilter(cat, el) {
+      battFilter = cat;
+      document.querySelectorAll('#battFilters .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderBatt();
+    }
+
+    function renderBatt() {
+      const list = document.getElementById('battList');
+      list.innerHTML = '';
+      const all = state.batteries || [];
+      const overdueCount = all.filter(b => {
+        const d = daysSince(b.lastCharged);
+        return d !== null && d >= 30;
+      }).length;
+
+      document.getElementById('battSummaryText').textContent = `${all.length} Batteries Tracked`;
+      document.getElementById('battAlertText').textContent = overdueCount > 0
+        ? `${overdueCount} pack${overdueCount === 1 ? '' : 's'} overdue (30+ days since charge)`
+        : 'All packs charged within 30 days';
+
+      const filtered = battFilter === 'All' ? all : all.filter(b => b.mount === battFilter);
+
+      filtered.forEach(item => {
+        const days = daysSince(item.lastCharged);
+        const isOverdue = days !== null && days >= 30;
+        const statusClass = item.status === 'Charged' ? 'badge-done'
+          : (item.status === 'In Use' ? 'badge-scheduled'
+          : (item.status === 'Low' ? 'badge-danger' : 'badge-due'));
+
+        const ageBadge = days === null
+          ? `<span class="badge badge-due">No date</span>`
+          : (isOverdue
+              ? `<span class="badge badge-danger">⚠ ${days}d ago</span>`
+              : `<span class="badge badge-done">${days === 0 ? 'Today' : days + 'd ago'}</span>`);
+
+        const el = document.createElement('div');
+        el.className = 'batt-item' + (isOverdue ? ' overdue' : '');
+        el.innerHTML = `
+          <div class="row space-between" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(item.device)}</div>
+              <div class="small-muted">${escapeHtml(item.type)} • ${escapeHtml(item.mount)}</div>
+            </div>
+            <span class="badge ${statusClass}" onclick="cycleBattStatus(${item.id})">${escapeHtml(item.status)}</span>
+          </div>
+          <div class="row space-between wrap">
+            <div class="row" style="gap:6px;">
+              <span class="small-muted">Last charged: <strong>${escapeHtml(item.lastCharged || '—')}</strong></span>
+              ${ageBadge}
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-success btn-sm" onclick="markBattCharged(${item.id})">Charged Today</button>
+              <button class="btn btn-secondary btn-sm" onclick="deleteBatt(${item.id})">✕</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function addBattItem() {
+      const device = document.getElementById('battDevice').value.trim();
+      const type = document.getElementById('battType').value.trim();
+      const mount = document.getElementById('battClass').value;
+      const lastCharged = document.getElementById('battDate').value || todayISO();
+      if (!device || !type) return;
+
+      const d = daysSince(lastCharged);
+      state.batteries.unshift({
+        id: Date.now(),
+        device,
+        type,
+        mount,
+        lastCharged,
+        status: d !== null && d >= 30 ? 'Needs Charge' : 'Charged',
+        charges: 1
+      });
+      document.getElementById('battDevice').value = '';
+      document.getElementById('battType').value = '';
+      document.getElementById('battDate').value = todayISO();
+      saveState(); renderBatt();
+    }
+
+    function markBattCharged(id) {
+      const item = state.batteries.find(b => b.id === id);
+      if (!item) return;
+      item.lastCharged = todayISO();
+      item.status = 'Charged';
+      item.charges = (item.charges || 0) + 1;
+      saveState(); renderBatt();
+    }
+
+    function cycleBattStatus(id) {
+      const item = state.batteries.find(b => b.id === id);
+      if (!item) return;
+      const order = ['Charged', 'In Use', 'Low', 'Needs Charge'];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState(); renderBatt();
+    }
+
+    function deleteBatt(id) {
+      state.batteries = state.batteries.filter(b => b.id !== id);
+      saveState(); renderBatt();
+    }
+
+    // --- 5. CALCULATOR ---
     function switchCalcMode(mode, el) {
       document.querySelectorAll('#tab-calc .pill').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
@@ -752,6 +958,7 @@
       try {
         const parsed = JSON.parse(document.getElementById('backupArea').value);
         if (!parsed.tracker || !parsed.maint || !parsed.gearLists) throw new Error('Invalid');
+        if (!Array.isArray(parsed.batteries)) parsed.batteries = JSON.parse(JSON.stringify(defaultBatteries));
         state = parsed;
         saveState();
         renderAll();
@@ -761,7 +968,7 @@
       }
     }
     function resetAllData() {
-      if (!confirm('Reset all lists and logs back to defaults?')) return;
+      if (!confirm('Reset all lists, logs, and batteries back to defaults?')) return;
       state = JSON.parse(JSON.stringify(defaultState));
       saveState();
       renderAll();
@@ -772,7 +979,7 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function renderAll() { renderTracker(); renderMaint(); renderGear(); }
+    function renderAll() { renderTracker(); renderMaint(); renderGear(); renderBatt(); }
     renderAll();
   </script>
 </body>
