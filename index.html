@@ -108,6 +108,28 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
+    /* Sort Bar */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sort-bar label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .sort-bar select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
     /* Progress Bar */
     .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
@@ -153,7 +175,7 @@
     .item-text { flex: 1; font-size: 0.95rem; word-break: break-word; }
 
     /* Filter Pills */
-    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; align-items: center; }
     .pill {
       padding: 6px 12px;
       border-radius: 99px;
@@ -166,6 +188,11 @@
       cursor: pointer;
     }
     .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .pill-add {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
 
     /* Status Badges */
     .badge {
@@ -288,9 +315,19 @@
         </div>
       </div>
 
-      <div class="row" style="margin-bottom: 12px;">
+      <div class="row" style="margin-bottom: 10px;">
         <input id="trackerInput" type="text" placeholder="Add daily task..." onkeydown="if(event.key==='Enter') addTrackerItem()" />
         <button class="btn" onclick="addTrackerItem()">Add</button>
+      </div>
+
+      <div class="sort-bar">
+        <label for="trackerSort">Sort:</label>
+        <select id="trackerSort" onchange="setSortPref('tracker', this.value)">
+          <option value="order">Order Added</option>
+          <option value="unfinished">Unfinished First</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
       </div>
 
       <div id="trackerList"></div>
@@ -298,28 +335,27 @@
 
     <!-- 2. MAINTENANCE LOG -->
     <section id="tab-maint" class="tab-view">
-      <div class="pills" id="maintFilters">
-        <div class="pill active" onclick="setMaintFilter('All', this)">All</div>
-        <div class="pill" onclick="setMaintFilter('Vehicle', this)">Vehicle</div>
-        <div class="pill" onclick="setMaintFilter('E-Bike', this)">E-Bike</div>
-        <div class="pill" onclick="setMaintFilter('Home', this)">Home</div>
-        <div class="pill" onclick="setMaintFilter('Tech', this)">Tech</div>
-      </div>
+      <div class="pills" id="maintFilters"></div>
 
       <div class="card">
         <div class="row" style="margin-bottom: 8px;">
           <input id="maintTitle" type="text" placeholder="Task (e.g. Tire pressure, Chain lube)" />
         </div>
         <div class="row">
-          <select id="maintCat">
-            <option value="Vehicle">Vehicle</option>
-            <option value="E-Bike">E-Bike</option>
-            <option value="Home">Home</option>
-            <option value="Tech">Tech</option>
-          </select>
+          <select id="maintCat"></select>
           <input id="maintNote" type="text" placeholder="Due / Mileage note" />
           <button class="btn" onclick="addMaintItem()">Add</button>
         </div>
+      </div>
+
+      <div class="sort-bar">
+        <label for="maintSort">Sort:</label>
+        <select id="maintSort" onchange="setSortPref('maint', this.value)">
+          <option value="status">Status / Urgency</option>
+          <option value="category">Category</option>
+          <option value="az">A → Z</option>
+          <option value="newest">Newest First</option>
+        </select>
       </div>
 
       <div id="maintList"></div>
@@ -342,9 +378,18 @@
         </div>
       </div>
 
-      <div class="row" style="margin-bottom: 12px;">
+      <div class="row" style="margin-bottom: 10px;">
         <input id="gearInput" type="text" placeholder="Add gear item..." onkeydown="if(event.key==='Enter') addGearItem()" />
         <button class="btn" onclick="addGearItem()">Add</button>
+      </div>
+
+      <div class="sort-bar">
+        <label for="gearSort">Sort:</label>
+        <select id="gearSort" onchange="setSortPref('gear', this.value)">
+          <option value="unpacked">Unpacked First</option>
+          <option value="az">A → Z</option>
+          <option value="order">Order Added</option>
+        </select>
       </div>
 
       <div id="gearList"></div>
@@ -390,6 +435,17 @@
           </div>
           <button class="btn" style="align-self:flex-end;" onclick="addBattItem()">Add</button>
         </div>
+      </div>
+
+      <div class="sort-bar">
+        <label for="battSort">Sort:</label>
+        <select id="battSort" onchange="setSortPref('batt', this.value)">
+          <option value="overdue">Most Overdue First</option>
+          <option value="status">Status</option>
+          <option value="az">Device Name (A → Z)</option>
+          <option value="mount">Mount Category</option>
+          <option value="charges">Charge Count (High → Low)</option>
+        </select>
       </div>
 
       <div id="battList"></div>
@@ -544,6 +600,13 @@
 
   <script>
     const STORAGE_KEY = 'master_command_app_v1';
+    const defaultMaintCategories = ['Vehicle', 'E-Bike', 'Home', 'Tech'];
+    const defaultSortPrefs = {
+      tracker: 'order',
+      maint: 'status',
+      gear: 'unpacked',
+      batt: 'overdue'
+    };
 
     function todayISO() {
       const d = new Date();
@@ -574,6 +637,7 @@
         { id: 2, text: 'Check inbox / daily schedule', done: false },
         { id: 3, text: 'Feed Meow & check water', done: false }
       ],
+      maintCategories: [...defaultMaintCategories],
       maint: [
         { id: 1, title: 'Check tire pressure', cat: 'Vehicle', note: '33-35 PSI cold', status: 'Scheduled' },
         { id: 2, title: 'Clean & lube chain', cat: 'E-Bike', note: 'Every ~150 miles', status: 'Due Soon' },
@@ -592,7 +656,8 @@
           { id: 3, text: 'BBs & mags', packed: false }
         ]
       },
-      batteries: defaultBatteries
+      batteries: defaultBatteries,
+      sortPrefs: { ...defaultSortPrefs }
     };
 
     let state = loadState();
@@ -600,22 +665,53 @@
     let battFilter = 'All';
     let editingBattId = null;
 
+    function ensureStateShape(obj) {
+      if (!Array.isArray(obj.batteries)) {
+        obj.batteries = JSON.parse(JSON.stringify(defaultBatteries));
+      }
+      if (!Array.isArray(obj.maintCategories) || !obj.maintCategories.length) {
+        obj.maintCategories = [...defaultMaintCategories];
+      }
+      // Also preserve any category names already used by existing maintenance items
+      if (Array.isArray(obj.maint)) {
+        obj.maint.forEach(m => {
+          if (m.cat && !obj.maintCategories.includes(m.cat)) {
+            obj.maintCategories.push(m.cat);
+          }
+        });
+      }
+      obj.sortPrefs = { ...defaultSortPrefs, ...(obj.sortPrefs || {}) };
+      return obj;
+    }
+
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(saved);
-        if (!Array.isArray(parsed.batteries)) {
-          parsed.batteries = JSON.parse(JSON.stringify(defaultBatteries));
-        }
-        return parsed;
+        if (!saved) return ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
+        return ensureStateShape(JSON.parse(saved));
       } catch {
-        return JSON.parse(JSON.stringify(defaultState));
+        return ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
       }
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setSortPref(section, value) {
+      state.sortPrefs[section] = value;
+      saveState();
+      if (section === 'tracker') renderTracker();
+      if (section === 'maint') renderMaint();
+      if (section === 'gear') renderGear();
+      if (section === 'batt') renderBatt();
+    }
+
+    function syncSortDropdowns() {
+      document.getElementById('trackerSort').value = state.sortPrefs.tracker;
+      document.getElementById('maintSort').value = state.sortPrefs.maint;
+      document.getElementById('gearSort').value = state.sortPrefs.gear;
+      document.getElementById('battSort').value = state.sortPrefs.batt;
     }
 
     // Header date & default battery date input
@@ -644,7 +740,17 @@
       document.getElementById('trackerStreak').textContent = state.trackerStreak;
       document.getElementById('trackerProgressBar').style.width = pct + '%';
 
-      state.tracker.forEach(item => {
+      const items = [...state.tracker];
+      const sortMode = state.sortPrefs.tracker || 'order';
+      if (sortMode === 'unfinished') {
+        items.sort((a, b) => Number(a.done) - Number(b.done));
+      } else if (sortMode === 'az') {
+        items.sort((a, b) => a.text.localeCompare(b.text));
+      } else if (sortMode === 'za') {
+        items.sort((a, b) => b.text.localeCompare(a.text));
+      }
+
+      items.forEach(item => {
         const el = document.createElement('div');
         el.className = 'list-item' + (item.done ? ' done' : '');
         el.innerHTML = `
@@ -683,17 +789,61 @@
     }
 
     // --- 2. MAINTENANCE ---
-    function setMaintFilter(cat, el) {
+    function renderMaintCategories() {
+      const cats = state.maintCategories || defaultMaintCategories;
+      if (maintFilter !== 'All' && !cats.includes(maintFilter)) maintFilter = 'All';
+
+      const filtersEl = document.getElementById('maintFilters');
+      filtersEl.innerHTML =
+        `<div class="pill ${maintFilter === 'All' ? 'active' : ''}" onclick="setMaintFilter('All')">All</div>` +
+        cats.map(c => `<div class="pill ${maintFilter === c ? 'active' : ''}" onclick="setMaintFilter('${escapeAttr(c)}')">${escapeHtml(c)}</div>`).join('') +
+        `<div class="pill pill-add" onclick="addMaintCategory()">+ Cat</div>`;
+
+      const selectEl = document.getElementById('maintCat');
+      const prev = selectEl.value;
+      selectEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (prev && cats.includes(prev)) selectEl.value = prev;
+    }
+
+    function addMaintCategory() {
+      const name = prompt('New maintenance category name:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      const exists = state.maintCategories.some(c => c.toLowerCase() === clean.toLowerCase());
+      if (!exists) {
+        state.maintCategories.push(clean);
+      }
+      maintFilter = exists ? state.maintCategories.find(c => c.toLowerCase() === clean.toLowerCase()) : clean;
+      saveState();
+      renderMaint();
+      document.getElementById('maintCat').value = maintFilter;
+    }
+
+    function setMaintFilter(cat) {
       maintFilter = cat;
-      document.querySelectorAll('#maintFilters .pill').forEach(p => p.classList.remove('active'));
-      el.classList.add('active');
       renderMaint();
     }
 
     function renderMaint() {
+      renderMaintCategories();
       const list = document.getElementById('maintList');
       list.innerHTML = '';
-      const filtered = maintFilter === 'All' ? state.maint : state.maint.filter(m => m.cat === maintFilter);
+      const filtered = maintFilter === 'All'
+        ? [...state.maint]
+        : state.maint.filter(m => m.cat === maintFilter);
+
+      const sortMode = state.sortPrefs.maint || 'status';
+      const statusRank = { 'Due Soon': 0, 'Scheduled': 1, 'Done': 2 };
+
+      if (sortMode === 'status') {
+        filtered.sort((a, b) => (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9) || a.title.localeCompare(b.title));
+      } else if (sortMode === 'category') {
+        filtered.sort((a, b) => a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title));
+      } else if (sortMode === 'az') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      } else if (sortMode === 'newest') {
+        filtered.sort((a, b) => (b.id || 0) - (a.id || 0));
+      }
 
       filtered.forEach(item => {
         const badgeClass = item.status === 'Done' ? 'badge-done' : (item.status === 'Due Soon' ? 'badge-due' : 'badge-scheduled');
@@ -743,13 +893,20 @@
 
       select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === state.activeGearList ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
 
-      const items = state.gearLists[state.activeGearList] || [];
+      const items = [...(state.gearLists[state.activeGearList] || [])];
       const packed = items.filter(i => i.packed).length;
       const pct = items.length ? Math.round((packed / items.length) * 100) : 0;
 
       document.getElementById('gearProgressText').textContent = `${packed} / ${items.length} Packed`;
       document.getElementById('gearPctText').textContent = `${pct}%`;
       document.getElementById('gearProgressBar').style.width = pct + '%';
+
+      const sortMode = state.sortPrefs.gear || 'unpacked';
+      if (sortMode === 'unpacked') {
+        items.sort((a, b) => Number(a.packed) - Number(b.packed));
+      } else if (sortMode === 'az') {
+        items.sort((a, b) => a.text.localeCompare(b.text));
+      }
 
       const list = document.getElementById('gearList');
       list.innerHTML = '';
@@ -833,7 +990,25 @@
         ? `${overdueCount} pack${overdueCount === 1 ? '' : 's'} overdue (30+ days since charge)`
         : 'All packs charged within 30 days';
 
-      const filtered = battFilter === 'All' ? all : all.filter(b => b.mount === battFilter);
+      const filtered = battFilter === 'All' ? [...all] : all.filter(b => b.mount === battFilter);
+      const sortMode = state.sortPrefs.batt || 'overdue';
+      const statusRank = { 'Low': 0, 'Needs Charge': 1, 'In Use': 2, 'Charged': 3 };
+
+      if (sortMode === 'overdue') {
+        filtered.sort((a, b) => {
+          const da = daysSince(a.lastCharged) ?? 999999;
+          const db = daysSince(b.lastCharged) ?? 999999;
+          return db - da;
+        });
+      } else if (sortMode === 'status') {
+        filtered.sort((a, b) => (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9) || a.device.localeCompare(b.device));
+      } else if (sortMode === 'az') {
+        filtered.sort((a, b) => a.device.localeCompare(b.device));
+      } else if (sortMode === 'mount') {
+        filtered.sort((a, b) => a.mount.localeCompare(b.mount) || a.device.localeCompare(b.device));
+      } else if (sortMode === 'charges') {
+        filtered.sort((a, b) => (Number(b.charges) || 0) - (Number(a.charges) || 0));
+      }
 
       filtered.forEach(item => {
         const days = daysSince(item.lastCharged);
@@ -1050,8 +1225,7 @@
       try {
         const parsed = JSON.parse(document.getElementById('backupArea').value);
         if (!parsed.tracker || !parsed.maint || !parsed.gearLists) throw new Error('Invalid');
-        if (!Array.isArray(parsed.batteries)) parsed.batteries = JSON.parse(JSON.stringify(defaultBatteries));
-        state = parsed;
+        state = ensureStateShape(parsed);
         saveState();
         renderAll();
         closeBackupModal();
@@ -1061,7 +1235,7 @@
     }
     function resetAllData() {
       if (!confirm('Reset all lists, logs, and batteries back to defaults?')) return;
-      state = JSON.parse(JSON.stringify(defaultState));
+      state = ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
       saveState();
       renderAll();
       closeBackupModal();
@@ -1070,15 +1244,24 @@
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
 
-    function renderAll() { renderTracker(); renderMaint(); renderGear(); renderBatt(); }
+    function renderAll() {
+      syncSortDropdowns();
+      renderTracker();
+      renderMaint();
+      renderGear();
+      renderBatt();
+    }
     renderAll();
   </script>
-  
+
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js');
-  }
-</script>
+    }
+  </script>
 </body>
 </html>
