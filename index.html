@@ -18,7 +18,6 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-dark: #0284c7;
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #ef4444;
@@ -36,7 +35,6 @@
       overflow: hidden;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -45,6 +43,7 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+      gap: 8px;
     }
     .header-title h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
     .header-title span { font-size: 0.75rem; color: var(--text-muted); }
@@ -52,25 +51,24 @@
       background: var(--surface-alt);
       border: none;
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    /* Main Content Area */
     main {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
-      padding-bottom: 90px;
+      padding-bottom: 92px;
     }
     .tab-view { display: none; animation: fadeIn 0.15s ease; }
     .tab-view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards & Controls */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -88,7 +86,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
@@ -99,16 +97,15 @@
       border-radius: 8px;
       padding: 10px 14px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       white-space: nowrap;
     }
     .btn-secondary { background: var(--surface-alt); color: var(--text); }
     .btn-success { background: rgba(34, 197, 94, 0.18); color: var(--success); border: 1px solid rgba(34, 197, 94, 0.35); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
 
-    /* Sort Bar */
     .sort-bar {
       display: flex;
       align-items: center;
@@ -116,37 +113,13 @@
       gap: 6px;
       margin-bottom: 10px;
     }
-    .sort-bar label {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .sort-bar select {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 8px;
-      background: var(--surface);
-    }
+    .sort-bar label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .sort-bar select { width: auto; padding: 6px 10px; font-size: 0.8rem; background: var(--surface); }
 
-    /* Progress Bar */
     .progress-track { width: 100%; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
-    /* List Items */
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 8px;
-    }
-    .batt-item {
+    .list-item, .batt-item {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -154,10 +127,12 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .batt-item.overdue { border-color: rgba(245, 158, 11, 0.6); }
+    .item-main { display: flex; align-items: center; gap: 10px; }
     .list-item.done .item-text { text-decoration: line-through; color: var(--text-muted); }
+    .batt-item.overdue { border-color: rgba(245, 158, 11, 0.65); }
+
     .checkbox {
       width: 22px;
       height: 22px;
@@ -172,9 +147,17 @@
       font-weight: bold;
     }
     .list-item.done .checkbox { background: var(--accent); color: #0f172a; }
-    .item-text { flex: 1; font-size: 0.95rem; word-break: break-word; }
+    .item-text { flex: 1; font-size: 0.94rem; word-break: break-word; }
 
-    /* Filter Pills */
+    .thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
     .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; align-items: center; }
     .pill {
       padding: 6px 12px;
@@ -186,15 +169,14 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .pill.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .pill-add {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
+    .pill-add { background: rgba(56, 189, 248, 0.14); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+    .cat-dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
 
-    /* Status Badges */
     .badge {
       padding: 4px 8px;
       border-radius: 6px;
@@ -209,33 +191,20 @@
     .badge-danger { background: rgba(239, 68, 68, 0.18); color: var(--danger); }
     .badge-done { background: rgba(34, 197, 94, 0.15); color: var(--success); }
 
-    /* Calculator */
-    .calc-display {
+    .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: right;
-      margin-bottom: 12px;
-    }
-    .calc-expr { font-size: 0.85rem; color: var(--text-muted); min-height: 1.2em; }
-    .calc-val { font-size: 2rem; font-weight: 700; word-break: break-all; }
-    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .calc-btn {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: none;
-      border-radius: 10px;
-      padding: 16px 0;
-      font-size: 1.2rem;
-      font-weight: 600;
+      font-size: 0.8rem;
       cursor: pointer;
     }
-    .calc-btn.op { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
-    .calc-btn.eq { background: var(--accent); color: #0f172a; }
-    .calc-btn:active { filter: brightness(1.2); }
+    .check-chip input { width: auto; margin: 0; }
 
-    /* Bottom Navigation */
     nav {
       position: fixed;
       bottom: 0;
@@ -259,16 +228,16 @@
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-      padding: 4px 8px;
+      padding: 4px 6px;
+      flex: 1;
     }
-    .nav-btn .icon { font-size: 1.25rem; }
+    .nav-btn .icon { font-size: 1.2rem; }
     .nav-btn.active { color: var(--accent); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -281,10 +250,12 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: 88dvh;
+      overflow-y: auto;
       padding: 18px;
     }
-    .modal h2 { font-size: 1.1rem; margin-bottom: 10px; }
+    .modal h2 { font-size: 1.08rem; margin-bottom: 10px; }
     .modal-field { margin-bottom: 10px; }
     .small-muted { font-size: 0.78rem; color: var(--text-muted); }
   </style>
@@ -296,11 +267,14 @@
       <h1>Master Command</h1>
       <span id="liveDate"></span>
     </div>
-    <button class="icon-btn" onclick="openBackupModal()">Backup / Data</button>
+    <div class="row" style="gap: 6px;">
+      <button class="icon-btn" onclick="openLayoutModal()">Layout</button>
+      <button class="icon-btn" onclick="openBackupModal()">Backup</button>
+    </div>
   </header>
 
   <main>
-    <!-- 1. DAILY TRACKER -->
+    <!-- TRACKER -->
     <section id="tab-tracker" class="tab-view active">
       <div class="card">
         <div class="row space-between">
@@ -310,12 +284,10 @@
           </div>
           <button class="btn btn-secondary btn-sm" onclick="resetTrackerDay()">New Day Reset</button>
         </div>
-        <div class="progress-track">
-          <div id="trackerProgressBar" class="progress-fill" style="width: 0%;"></div>
-        </div>
+        <div class="progress-track"><div id="trackerProgressBar" class="progress-fill" style="width:0%;"></div></div>
       </div>
 
-      <div class="row" style="margin-bottom: 10px;">
+      <div class="row" style="margin-bottom:10px;">
         <input id="trackerInput" type="text" placeholder="Add daily task..." onkeydown="if(event.key==='Enter') addTrackerItem()" />
         <button class="btn" onclick="addTrackerItem()">Add</button>
       </div>
@@ -329,16 +301,15 @@
           <option value="za">Z → A</option>
         </select>
       </div>
-
       <div id="trackerList"></div>
     </section>
 
-    <!-- 2. MAINTENANCE LOG -->
+    <!-- MAINTENANCE -->
     <section id="tab-maint" class="tab-view">
       <div class="pills" id="maintFilters"></div>
 
       <div class="card">
-        <div class="row" style="margin-bottom: 8px;">
+        <div class="row" style="margin-bottom:8px;">
           <input id="maintTitle" type="text" placeholder="Task (e.g. Tire pressure, Chain lube)" />
         </div>
         <div class="row">
@@ -357,14 +328,13 @@
           <option value="newest">Newest First</option>
         </select>
       </div>
-
       <div id="maintList"></div>
     </section>
 
-    <!-- 3. GEAR / PACKING CHECKLIST -->
+    <!-- GEAR -->
     <section id="tab-gear" class="tab-view">
       <div class="card">
-        <div class="row space-between" style="margin-bottom: 8px;">
+        <div class="row space-between" style="margin-bottom:8px;">
           <select id="gearListSelect" onchange="switchGearList(this.value)" style="flex:1;"></select>
           <button class="btn btn-secondary btn-sm" onclick="createGearList()">+ List</button>
           <button class="btn btn-secondary btn-sm" onclick="unpackAllGear()">Unpack All</button>
@@ -373,13 +343,11 @@
           <span class="small-muted" id="gearProgressText">0 / 0 Packed</span>
           <span class="small-muted" id="gearPctText">0%</span>
         </div>
-        <div class="progress-track">
-          <div id="gearProgressBar" class="progress-fill" style="width: 0%;"></div>
-        </div>
+        <div class="progress-track"><div id="gearProgressBar" class="progress-fill" style="width:0%;"></div></div>
       </div>
 
-      <div class="row" style="margin-bottom: 10px;">
-        <input id="gearInput" type="text" placeholder="Add gear item..." onkeydown="if(event.key==='Enter') addGearItem()" />
+      <div class="row" style="margin-bottom:10px;">
+        <input id="gearInput" type="text" placeholder="Add gear item to current list..." onkeydown="if(event.key==='Enter') addGearItem()" />
         <button class="btn" onclick="addGearItem()">Add</button>
       </div>
 
@@ -391,11 +359,10 @@
           <option value="order">Order Added</option>
         </select>
       </div>
-
       <div id="gearList"></div>
     </section>
 
-    <!-- 4. BATTERY INVENTORY -->
+    <!-- BATTERIES -->
     <section id="tab-batt" class="tab-view">
       <div class="card">
         <div class="row space-between">
@@ -409,19 +376,19 @@
 
       <div class="pills" id="battFilters">
         <div class="pill active" onclick="setBattFilter('All', this)">All</div>
-        <div class="pill" onclick="setBattFilter('Standard Removable', this)">Standard (AA/AAA)</div>
+        <div class="pill" onclick="setBattFilter('Standard Removable', this)">Standard</div>
         <div class="pill" onclick="setBattFilter('Proprietary Removable', this)">Prop. Removable</div>
         <div class="pill" onclick="setBattFilter('Proprietary Internal', this)">Prop. Internal</div>
       </div>
 
       <div class="card">
-        <div class="row" style="margin-bottom: 8px;">
+        <div class="row" style="margin-bottom:8px;">
           <input id="battDevice" type="text" placeholder="Device (e.g. AceTech Lighter BT, Mouse)" />
         </div>
-        <div class="row" style="margin-bottom: 8px;">
+        <div class="row" style="margin-bottom:8px;">
           <input id="battType" type="text" placeholder="Battery type (e.g. AA NiMH x4, 48V Pack)" />
         </div>
-        <div class="row" style="margin-bottom: 8px;">
+        <div class="row" style="margin-bottom:8px;">
           <select id="battClass">
             <option value="Standard Removable">Standard Removable (AA/AAA/etc.)</option>
             <option value="Proprietary Removable">Proprietary Removable Pack</option>
@@ -447,109 +414,79 @@
           <option value="charges">Charge Count (High → Low)</option>
         </select>
       </div>
-
       <div id="battList"></div>
     </section>
 
-    <!-- 5. CALCULATOR -->
-    <section id="tab-calc" class="tab-view">
-      <div class="pills">
-        <div class="pill active" onclick="switchCalcMode('std', this)">Standard</div>
-        <div class="pill" onclick="switchCalcMode('conv', this)">Converter</div>
-        <div class="pill" onclick="switchCalcMode('tip', this)">Tip / Split</div>
+    <!-- LISTS -->
+    <section id="tab-lists" class="tab-view">
+      <div class="card">
+        <div class="row space-between wrap" style="margin-bottom:8px;">
+          <select id="customListSelect" onchange="switchCustomList(this.value)" style="flex:1; min-width:160px;"></select>
+          <button class="btn btn-secondary btn-sm" onclick="createCustomList()">+ List</button>
+          <button class="btn btn-secondary btn-sm" onclick="clearCheckedPhotos()">Clear Checked Photos</button>
+        </div>
+        <div class="small-muted" id="customListTotal">$0.00 estimated value</div>
       </div>
 
-      <!-- Standard Calc -->
-      <div id="calc-std">
-        <div class="calc-display">
-          <div class="calc-expr" id="calcExpr"></div>
-          <div class="calc-val" id="calcVal">0</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <input id="listItemTitle" type="text" placeholder="Item name (e.g. AA chargers, Sushi spots)" />
+          <input id="listItemValue" type="text" placeholder="Value / Price" style="max-width:130px;" />
         </div>
-        <div class="calc-grid">
-          <button class="calc-btn op" onclick="calcClear()">C</button>
-          <button class="calc-btn op" onclick="calcBackspace()">⌫</button>
-          <button class="calc-btn op" onclick="calcInput('%')">%</button>
-          <button class="calc-btn op" onclick="calcInput('/')">÷</button>
-          <button class="calc-btn" onclick="calcInput('7')">7</button>
-          <button class="calc-btn" onclick="calcInput('8')">8</button>
-          <button class="calc-btn" onclick="calcInput('9')">9</button>
-          <button class="calc-btn op" onclick="calcInput('*')">×</button>
-          <button class="calc-btn" onclick="calcInput('4')">4</button>
-          <button class="calc-btn" onclick="calcInput('5')">5</button>
-          <button class="calc-btn" onclick="calcInput('6')">6</button>
-          <button class="calc-btn op" onclick="calcInput('-')">−</button>
-          <button class="calc-btn" onclick="calcInput('1')">1</button>
-          <button class="calc-btn" onclick="calcInput('2')">2</button>
-          <button class="calc-btn" onclick="calcInput('3')">3</button>
-          <button class="calc-btn op" onclick="calcInput('+')">+</button>
-          <button class="calc-btn" style="grid-column: span 2;" onclick="calcInput('0')">0</button>
-          <button class="calc-btn" onclick="calcInput('.')">.</button>
-          <button class="calc-btn eq" onclick="calcEqual()">=</button>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="listItemNote" type="text" placeholder="Optional note (aisle, spec, store)" />
+        </div>
+        <div class="row space-between wrap">
+          <label class="icon-btn" style="cursor:pointer;">
+            📷 Reference Photo
+            <input id="listItemPhoto" type="file" accept="image/*" style="display:none;" onchange="handleListPhotoSelect(event)" />
+          </label>
+          <span class="small-muted" id="listPhotoStatus">No photo attached</span>
+          <button class="btn" onclick="addCustomListItem()">Add</button>
         </div>
       </div>
 
-      <!-- Unit Converter -->
-      <div id="calc-conv" style="display:none;">
-        <div class="card">
-          <label class="small-muted">Conversion Type</label>
-          <select id="convType" onchange="runConvert()" style="margin: 6px 0 12px;">
-            <option value="mi-km">Miles ↔ Kilometers</option>
-            <option value="lb-kg">Pounds ↔ Kilograms</option>
-            <option value="f-c">°Fahrenheit ↔ °Celsius</option>
-            <option value="in-cm">Inches ↔ Centimeters</option>
-          </select>
-          <label class="small-muted" id="convLabelA">Miles</label>
-          <input id="convInputA" type="number" step="any" placeholder="0" oninput="runConvert('a')" style="margin: 4px 0 12px;" />
-          <label class="small-muted" id="convLabelB">Kilometers</label>
-          <input id="convInputB" type="number" step="any" placeholder="0" oninput="runConvert('b')" style="margin-top: 4px;" />
-        </div>
-      </div>
-
-      <!-- Tip / Split -->
-      <div id="calc-tip" style="display:none;">
-        <div class="card">
-          <label class="small-muted">Bill Amount ($)</label>
-          <input id="tipBill" type="number" step="0.01" placeholder="0.00" oninput="runTip()" style="margin: 4px 0 10px;" />
-          <div class="row" style="margin-bottom: 10px;">
-            <div style="flex:1;">
-              <label class="small-muted">Tip %</label>
-              <input id="tipPct" type="number" value="18" oninput="runTip()" />
-            </div>
-            <div style="flex:1;">
-              <label class="small-muted">Split (People)</label>
-              <input id="tipPeople" type="number" min="1" value="1" oninput="runTip()" />
-            </div>
-          </div>
-          <div class="row space-between" style="padding-top:10px; border-top:1px solid var(--border);">
-            <div><div class="small-muted">Tip</div><strong id="tipOut">$0.00</strong></div>
-            <div><div class="small-muted">Total</div><strong id="tipTotal">$0.00</strong></div>
-            <div><div class="small-muted">Per Person</div><strong id="tipEach" style="color:var(--accent);">$0.00</strong></div>
-          </div>
-        </div>
-      </div>
+      <div id="customListItems"></div>
     </section>
   </main>
 
-  <nav>
-    <button class="nav-btn active" onclick="switchTab('tracker', this)"><span class="icon">✓</span>Tracker</button>
-    <button class="nav-btn" onclick="switchTab('maint', this)"><span class="icon">🔧</span>Maint</button>
-    <button class="nav-btn" onclick="switchTab('gear', this)"><span class="icon">🎒</span>Gear</button>
-    <button class="nav-btn" onclick="switchTab('batt', this)"><span class="icon">🔋</span>Batt</button>
-    <button class="nav-btn" onclick="switchTab('calc', this)"><span class="icon">🧮</span>Calc</button>
-  </nav>
+  <nav id="bottomNav"></nav>
+
+  <!-- Maintenance Category Manager Modal -->
+  <div id="maintCatModal" class="modal-backdrop" onclick="if(event.target===this) closeMaintCatModal()">
+    <div class="modal">
+      <h2>Manage Maintenance Categories</h2>
+      <div class="row modal-field">
+        <input id="newCatName" type="text" placeholder="New category name" />
+        <input id="newCatColor" type="color" value="#38bdf8" style="width:52px; padding:4px; height:40px;" />
+        <button class="btn btn-sm" onclick="saveMaintCategory()">Add</button>
+      </div>
+      <div id="maintCatList"></div>
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeMaintCatModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gear Links Modal -->
+  <div id="gearLinkModal" class="modal-backdrop" onclick="if(event.target===this) closeGearLinkModal()">
+    <div class="modal">
+      <h2>Assign Gear to Lists</h2>
+      <p class="small-muted" id="gearLinkTitle" style="margin-bottom:8px;"></p>
+      <div id="gearLinkChecks" class="check-grid"></div>
+      <div class="row space-between" style="margin-top:14px;">
+        <button class="btn btn-sm" onclick="saveGearLinks()">Save Lists</button>
+        <button class="btn btn-secondary btn-sm" onclick="closeGearLinkModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Edit Battery Modal -->
   <div id="editBattModal" class="modal-backdrop" onclick="if(event.target===this) closeEditBattModal()">
     <div class="modal">
       <h2>Edit Battery</h2>
-      <div class="modal-field">
-        <label class="small-muted">Device</label>
-        <input id="editBattDevice" type="text" />
-      </div>
-      <div class="modal-field">
-        <label class="small-muted">Battery Type</label>
-        <input id="editBattType" type="text" />
-      </div>
+      <div class="modal-field"><label class="small-muted">Device</label><input id="editBattDevice" type="text" /></div>
+      <div class="modal-field"><label class="small-muted">Battery Type</label><input id="editBattType" type="text" /></div>
       <div class="modal-field">
         <label class="small-muted">Mount / Category</label>
         <select id="editBattClass">
@@ -559,10 +496,7 @@
         </select>
       </div>
       <div class="row modal-field">
-        <div style="flex:1;">
-          <label class="small-muted">Last Charged</label>
-          <input id="editBattDate" type="date" />
-        </div>
+        <div style="flex:1;"><label class="small-muted">Last Charged</label><input id="editBattDate" type="date" /></div>
         <div style="flex:1;">
           <label class="small-muted">Status</label>
           <select id="editBattStatus">
@@ -573,9 +507,10 @@
           </select>
         </div>
       </div>
+      <div class="modal-field"><label class="small-muted">Charge Count</label><input id="editBattCharges" type="number" min="0" step="1" /></div>
       <div class="modal-field">
-        <label class="small-muted">Charge Count</label>
-        <input id="editBattCharges" type="number" min="0" step="1" />
+        <label class="small-muted">Cross-Link to Gear / Lists</label>
+        <div id="editBattLinks" class="check-grid"></div>
       </div>
       <div class="row space-between">
         <button class="btn btn-sm" onclick="saveBattEdit()">Save Changes</button>
@@ -584,12 +519,27 @@
     </div>
   </div>
 
+  <!-- Layout / Bottom Nav Modal -->
+  <div id="layoutModal" class="modal-backdrop" onclick="if(event.target===this) closeLayoutModal()">
+    <div class="modal">
+      <h2>Bottom Nav Layout</h2>
+      <label class="check-chip modal-field">
+        <input id="autoPromoteToggle" type="checkbox" onchange="toggleAutoPromote(this.checked)" />
+        <span>Auto-promote last used tab (off keeps manual order)</span>
+      </label>
+      <div id="layoutOrderList"></div>
+      <div class="row" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-secondary btn-sm" onclick="closeLayoutModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Backup Modal -->
   <div id="backupModal" class="modal-backdrop" onclick="if(event.target===this) closeBackupModal()">
     <div class="modal">
       <h2>Backup & Restore Data</h2>
-      <p class="small-muted" style="margin-bottom: 8px;">Copy this JSON to save a backup, or paste a previous backup below to restore it.</p>
-      <textarea id="backupArea" rows="6" style="font-family: monospace; font-size: 0.8rem; margin-bottom: 10px;"></textarea>
+      <p class="small-muted" style="margin-bottom:8px;">JSON backup excludes large photos to stay copy/paste friendly.</p>
+      <textarea id="backupArea" rows="6" style="font-family: monospace; font-size: 0.78rem; margin-bottom:10px;"></textarea>
       <div class="row space-between">
         <button class="btn btn-sm" onclick="importBackup()">Restore JSON</button>
         <button class="btn btn-danger btn-sm" onclick="resetAllData()">Reset Defaults</button>
@@ -600,44 +550,42 @@
 
   <script>
     const STORAGE_KEY = 'master_command_app_v1';
-    const defaultMaintCategories = ['Vehicle', 'E-Bike', 'Home', 'Tech'];
-    const defaultSortPrefs = {
-      tracker: 'order',
-      maint: 'status',
-      gear: 'unpacked',
-      batt: 'overdue'
+    const TAB_META = {
+      tracker: { label: 'Tracker', icon: '✓' },
+      maint:   { label: 'Maint',   icon: '🔧' },
+      gear:    { label: 'Gear',    icon: '🎒' },
+      batt:    { label: 'Batt',    icon: '🔋' },
+      lists:   { label: 'Lists',   icon: '📋' }
     };
+    const defaultMaintCategories = [
+      { name: 'Vehicle', color: '#38bdf8' },
+      { name: 'E-Bike',  color: '#22c55e' },
+      { name: 'Home',    color: '#f59e0b' },
+      { name: 'Tech',    color: '#a78bfa' }
+    ];
+    const defaultSortPrefs = { tracker: 'order', maint: 'status', gear: 'unpacked', batt: 'overdue' };
 
     function todayISO() {
       const d = new Date();
-      const tz = d.getTimezoneOffset() * 60000;
-      return new Date(d - tz).toISOString().slice(0, 10);
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
-
     function daysAgoISO(days) {
       const d = new Date();
       d.setDate(d.getDate() - days);
-      const tz = d.getTimezoneOffset() * 60000;
-      return new Date(d - tz).toISOString().slice(0, 10);
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     }
 
-    const defaultBatteries = [
-      { id: 101, device: 'Heybike Mars 2.0', type: '48V 12.8Ah Li-ion Pack', mount: 'Proprietary Removable', lastCharged: daysAgoISO(12), status: 'Charged', charges: 1 },
-      { id: 102, device: 'MSI Creator M14 A13VF', type: 'Internal Li-Polymer Pack', mount: 'Proprietary Internal', lastCharged: daysAgoISO(51), status: 'Needs Charge', charges: 1 },
-      { id: 103, device: 'AceTech Lighter BT Tracer', type: 'Internal Micro-USB Li-ion', mount: 'Proprietary Internal', lastCharged: daysAgoISO(34), status: 'Needs Charge', charges: 1 },
-      { id: 104, device: 'Ryobi Power Tools', type: '18V ONE+ Li-ion Pack', mount: 'Proprietary Removable', lastCharged: daysAgoISO(18), status: 'In Use', charges: 1 },
-      { id: 105, device: 'Spare AA Pool', type: 'AA NiMH Rechargeable (x4)', mount: 'Standard Removable', lastCharged: daysAgoISO(38), status: 'Needs Charge', charges: 1 },
-      { id: 106, device: 'Spare AAA Pool', type: 'AAA NiMH Rechargeable (x4)', mount: 'Standard Removable', lastCharged: daysAgoISO(6), status: 'Charged', charges: 1 }
-    ];
-
     const defaultState = {
+      navOrder: ['tracker', 'maint', 'gear', 'batt', 'lists'],
+      autoPromoteNav: false,
+      activeTab: 'tracker',
       trackerStreak: 1,
       tracker: [
         { id: 1, text: 'Morning coffee & hydration', done: false },
         { id: 2, text: 'Check inbox / daily schedule', done: false },
         { id: 3, text: 'Feed Meow & check water', done: false }
       ],
-      maintCategories: [...defaultMaintCategories],
+      maintCategories: defaultMaintCategories,
       maint: [
         { id: 1, title: 'Check tire pressure', cat: 'Vehicle', note: '33-35 PSI cold', status: 'Scheduled' },
         { id: 2, title: 'Clean & lube chain', cat: 'E-Bike', note: 'Every ~150 miles', status: 'Due Soon' },
@@ -645,18 +593,28 @@
       ],
       activeGearList: 'Travel / Daypack',
       gearLists: {
-        'Travel / Daypack': [
-          { id: 1, text: 'Phone & power bank', packed: false },
-          { id: 2, text: 'Charging cables & adapter', packed: false },
-          { id: 3, text: 'Sunglasses', packed: false }
-        ],
-        'Airsoft / Field': [
-          { id: 1, text: 'Eye protection & mask', packed: false },
-          { id: 2, text: 'Tracer unit & charged batteries', packed: false },
-          { id: 3, text: 'BBs & mags', packed: false }
+        'Travel / Daypack': [1, 2, 3],
+        'Airsoft / Field': [2, 4]
+      },
+      gearCatalog: [
+        { id: 1, text: 'Phone & power bank' },
+        { id: 2, text: 'Charging cables & adapter' },
+        { id: 3, text: 'Sunglasses' },
+        { id: 4, text: 'Eye protection & tracer unit' }
+      ],
+      gearPackedByList: {},
+      batteries: [
+        { id: 101, device: 'Heybike Mars 2.0', type: '48V 12.8Ah Li-ion Pack', mount: 'Proprietary Removable', lastCharged: daysAgoISO(12), status: 'Charged', charges: 1, lists: ['Travel / Daypack'] },
+        { id: 102, device: 'MSI Creator M14 A13VF', type: 'Internal Li-Polymer Pack', mount: 'Proprietary Internal', lastCharged: daysAgoISO(51), status: 'Needs Charge', charges: 1, lists: ['Travel / Daypack'] },
+        { id: 103, device: 'AceTech Lighter BT Tracer', type: 'Internal Micro-USB Li-ion', mount: 'Proprietary Internal', lastCharged: daysAgoISO(34), status: 'Needs Charge', charges: 1, lists: ['Airsoft / Field'] },
+        { id: 105, device: 'Spare AA Pool', type: 'AA NiMH Rechargeable (x4)', mount: 'Standard Removable', lastCharged: daysAgoISO(38), status: 'Needs Charge', charges: 1, lists: ['Travel / Daypack', 'Airsoft / Field'] }
+      ],
+      activeCustomList: 'Shopping / Errands',
+      customLists: {
+        'Shopping / Errands': [
+          { id: 1, text: 'AA NiMH backup pack', value: '24.99', note: 'Store aisle 4', done: false, photo: '' }
         ]
       },
-      batteries: defaultBatteries,
       sortPrefs: { ...defaultSortPrefs }
     };
 
@@ -664,33 +622,55 @@
     let maintFilter = 'All';
     let battFilter = 'All';
     let editingBattId = null;
+    let editingGearId = null;
+    let pendingListPhoto = '';
 
     function ensureStateShape(obj) {
-      if (!Array.isArray(obj.batteries)) {
-        obj.batteries = JSON.parse(JSON.stringify(defaultBatteries));
-      }
-      if (!Array.isArray(obj.maintCategories) || !obj.maintCategories.length) {
-        obj.maintCategories = [...defaultMaintCategories];
-      }
-      // Also preserve any category names already used by existing maintenance items
-      if (Array.isArray(obj.maint)) {
-        obj.maint.forEach(m => {
-          if (m.cat && !obj.maintCategories.includes(m.cat)) {
-            obj.maintCategories.push(m.cat);
-          }
+      const base = JSON.parse(JSON.stringify(defaultState));
+      const merged = { ...base, ...(obj || {}) };
+
+      // Migrate legacy gearLists: { name: [{ id, text, packed }] } -> catalog + id arrays + per-list packed map
+      if (obj && obj.gearLists && !Array.isArray(obj.gearCatalog)) {
+        const catalog = [];
+        const newLists = {};
+        const packedMap = {};
+        Object.entries(obj.gearLists).forEach(([listName, items]) => {
+          newLists[listName] = [];
+          packedMap[listName] = {};
+          (items || []).forEach(it => {
+            const id = it.id || (Date.now() + Math.random());
+            catalog.push({ id, text: it.text });
+            newLists[listName].push(id);
+            packedMap[listName][id] = !!it.packed;
+          });
         });
+        merged.gearCatalog = catalog;
+        merged.gearLists = newLists;
+        merged.gearPackedByList = packedMap;
       }
-      obj.sortPrefs = { ...defaultSortPrefs, ...(obj.sortPrefs || {}) };
-      return obj;
+
+      // Migrate legacy string categories -> { name, color }
+      if (!Array.isArray(merged.maintCategories) || !merged.maintCategories.length) {
+        merged.maintCategories = defaultMaintCategories;
+      } else {
+        merged.maintCategories = merged.maintCategories.map((c, i) =>
+          typeof c === 'string' ? { name: c, color: defaultMaintCategories[i % defaultMaintCategories.length].color } : c
+        );
+      }
+
+      merged.navOrder = (merged.navOrder || base.navOrder).filter(k => TAB_META[k]);
+      Object.keys(TAB_META).forEach(k => { if (!merged.navOrder.includes(k)) merged.navOrder.push(k); });
+      merged.sortPrefs = { ...defaultSortPrefs, ...(merged.sortPrefs || {}) };
+      merged.batteries = (merged.batteries || []).map(b => ({ ...b, lists: Array.isArray(b.lists) ? b.lists : [] }));
+      return merged;
     }
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
-        return ensureStateShape(JSON.parse(saved));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return ensureStateShape(raw ? JSON.parse(raw) : null);
       } catch {
-        return ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
+        return ensureStateShape(null);
       }
     }
 
@@ -698,70 +678,98 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
+    // --- NAV & LAYOUT ---
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNav');
+      nav.innerHTML = state.navOrder.map(id => {
+        const meta = TAB_META[id];
+        const active = state.activeTab === id ? 'active' : '';
+        return `<button class="nav-btn ${active}" onclick="switchTab('${id}')"><span class="icon">${meta.icon}</span>${meta.label}</button>`;
+      }).join('');
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      const activeSection = document.getElementById('tab-' + state.activeTab);
+      if (activeSection) activeSection.classList.add('active');
+    }
+
+    function switchTab(id) {
+      if (state.autoPromoteNav && state.navOrder.includes(id)) {
+        state.navOrder = [id, ...state.navOrder.filter(k => k !== id)];
+      }
+      state.activeTab = id;
+      saveState();
+      renderBottomNav();
+    }
+
+    function openLayoutModal() {
+      document.getElementById('autoPromoteToggle').checked = !!state.autoPromoteNav;
+      renderLayoutOrderList();
+      document.getElementById('layoutModal').classList.add('open');
+    }
+    function closeLayoutModal() { document.getElementById('layoutModal').classList.remove('open'); }
+    function toggleAutoPromote(val) { state.autoPromoteNav = val; saveState(); }
+    function moveNavTab(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.navOrder.length) return;
+      const arr = [...state.navOrder];
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      state.navOrder = arr;
+      saveState();
+      renderBottomNav();
+      renderLayoutOrderList();
+    }
+    function renderLayoutOrderList() {
+      const el = document.getElementById('layoutOrderList');
+      el.innerHTML = state.navOrder.map((id, i) => `
+        <div class="list-item" style="margin-bottom:6px;">
+          <div class="item-main" style="width:100%; justify-content:space-between;">
+            <strong>${TAB_META[id].icon} ${TAB_META[id].label}</strong>
+            <div class="row">
+              <button class="btn btn-secondary btn-sm" onclick="moveNavTab(${i}, -1)" ${i === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-secondary btn-sm" onclick="moveNavTab(${i}, 1)" ${i === state.navOrder.length - 1 ? 'disabled' : ''}>↓</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- SORTING ---
     function setSortPref(section, value) {
       state.sortPrefs[section] = value;
       saveState();
-      if (section === 'tracker') renderTracker();
-      if (section === 'maint') renderMaint();
-      if (section === 'gear') renderGear();
-      if (section === 'batt') renderBatt();
+      renderAll();
     }
-
     function syncSortDropdowns() {
-      document.getElementById('trackerSort').value = state.sortPrefs.tracker;
-      document.getElementById('maintSort').value = state.sortPrefs.maint;
-      document.getElementById('gearSort').value = state.sortPrefs.gear;
-      document.getElementById('battSort').value = state.sortPrefs.batt;
-    }
-
-    // Header date & default battery date input
-    document.getElementById('liveDate').textContent = new Date().toLocaleDateString(undefined, {
-      weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
-    });
-    document.getElementById('battDate').value = todayISO();
-
-    // Tab Navigation
-    function switchTab(id, btn) {
-      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    // --- 1. TRACKER ---
-    function renderTracker() {
-      const list = document.getElementById('trackerList');
-      list.innerHTML = '';
-      const total = state.tracker.length;
-      const done = state.tracker.filter(t => t.done).length;
-      const pct = total ? Math.round((done / total) * 100) : 0;
-
-      document.getElementById('trackerProgressText').textContent = `${done} / ${total} Completed`;
-      document.getElementById('trackerStreak').textContent = state.trackerStreak;
-      document.getElementById('trackerProgressBar').style.width = pct + '%';
-
-      const items = [...state.tracker];
-      const sortMode = state.sortPrefs.tracker || 'order';
-      if (sortMode === 'unfinished') {
-        items.sort((a, b) => Number(a.done) - Number(b.done));
-      } else if (sortMode === 'az') {
-        items.sort((a, b) => a.text.localeCompare(b.text));
-      } else if (sortMode === 'za') {
-        items.sort((a, b) => b.text.localeCompare(a.text));
-      }
-
-      items.forEach(item => {
-        const el = document.createElement('div');
-        el.className = 'list-item' + (item.done ? ' done' : '');
-        el.innerHTML = `
-          <div class="checkbox" onclick="toggleTracker(${item.id})">${item.done ? '✓' : ''}</div>
-          <div class="item-text">${escapeHtml(item.text)}</div>
-          <button class="btn btn-secondary btn-sm" onclick="deleteTracker(${item.id})">✕</button>
-        `;
-        list.appendChild(el);
+      ['tracker', 'maint', 'gear', 'batt'].forEach(k => {
+        const el = document.getElementById(k + 'Sort');
+        if (el) el.value = state.sortPrefs[k];
       });
     }
 
+    // --- TRACKER ---
+    function renderTracker() {
+      const list = document.getElementById('trackerList');
+      const total = state.tracker.length;
+      const done = state.tracker.filter(t => t.done).length;
+      document.getElementById('trackerProgressText').textContent = `${done} / ${total} Completed`;
+      document.getElementById('trackerStreak').textContent = state.trackerStreak;
+      document.getElementById('trackerProgressBar').style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+
+      const items = [...state.tracker];
+      const mode = state.sortPrefs.tracker;
+      if (mode === 'unfinished') items.sort((a, b) => Number(a.done) - Number(b.done));
+      if (mode === 'az') items.sort((a, b) => a.text.localeCompare(b.text));
+      if (mode === 'za') items.sort((a, b) => b.text.localeCompare(a.text));
+
+      list.innerHTML = items.map(item => `
+        <div class="list-item ${item.done ? 'done' : ''}">
+          <div class="item-main">
+            <div class="checkbox" onclick="toggleTracker(${item.id})">${item.done ? '✓' : ''}</div>
+            <div class="item-text">${escapeHtml(item.text)}</div>
+            <button class="btn btn-secondary btn-sm" onclick="deleteTracker(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
     function addTrackerItem() {
       const input = document.getElementById('trackerInput');
       const text = input.value.trim();
@@ -770,97 +778,64 @@
       input.value = '';
       saveState(); renderTracker();
     }
-
-    function toggleTracker(id) {
-      const item = state.tracker.find(t => t.id === id);
-      if (item) { item.done = !item.done; saveState(); renderTracker(); }
-    }
-
-    function deleteTracker(id) {
-      state.tracker = state.tracker.filter(t => t.id !== id);
-      saveState(); renderTracker();
-    }
-
+    function toggleTracker(id) { const it = state.tracker.find(t => t.id === id); if (it) { it.done = !it.done; saveState(); renderTracker(); } }
+    function deleteTracker(id) { state.tracker = state.tracker.filter(t => t.id !== id); saveState(); renderTracker(); }
     function resetTrackerDay() {
-      const allDone = state.tracker.length > 0 && state.tracker.every(t => t.done);
-      if (allDone) state.trackerStreak++;
+      if (state.tracker.length && state.tracker.every(t => t.done)) state.trackerStreak++;
       state.tracker.forEach(t => t.done = false);
       saveState(); renderTracker();
     }
 
-    // --- 2. MAINTENANCE ---
-    function renderMaintCategories() {
-      const cats = state.maintCategories || defaultMaintCategories;
-      if (maintFilter !== 'All' && !cats.includes(maintFilter)) maintFilter = 'All';
-
-      const filtersEl = document.getElementById('maintFilters');
-      filtersEl.innerHTML =
-        `<div class="pill ${maintFilter === 'All' ? 'active' : ''}" onclick="setMaintFilter('All')">All</div>` +
-        cats.map(c => `<div class="pill ${maintFilter === c ? 'active' : ''}" onclick="setMaintFilter('${escapeAttr(c)}')">${escapeHtml(c)}</div>`).join('') +
-        `<div class="pill pill-add" onclick="addMaintCategory()">+ Cat</div>`;
-
-      const selectEl = document.getElementById('maintCat');
-      const prev = selectEl.value;
-      selectEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (prev && cats.includes(prev)) selectEl.value = prev;
+    // --- MAINTENANCE ---
+    function getCatColor(name) {
+      const found = state.maintCategories.find(c => c.name === name);
+      return found ? found.color : '#38bdf8';
     }
-
-    function addMaintCategory() {
-      const name = prompt('New maintenance category name:');
-      if (!name || !name.trim()) return;
-      const clean = name.trim();
-      const exists = state.maintCategories.some(c => c.toLowerCase() === clean.toLowerCase());
-      if (!exists) {
-        state.maintCategories.push(clean);
-      }
-      maintFilter = exists ? state.maintCategories.find(c => c.toLowerCase() === clean.toLowerCase()) : clean;
-      saveState();
-      renderMaint();
-      document.getElementById('maintCat').value = maintFilter;
-    }
-
-    function setMaintFilter(cat) {
-      maintFilter = cat;
-      renderMaint();
-    }
-
     function renderMaint() {
-      renderMaintCategories();
-      const list = document.getElementById('maintList');
-      list.innerHTML = '';
-      const filtered = maintFilter === 'All'
-        ? [...state.maint]
-        : state.maint.filter(m => m.cat === maintFilter);
+      const cats = state.maintCategories;
+      if (maintFilter !== 'All' && !cats.some(c => c.name === maintFilter)) maintFilter = 'All';
 
-      const sortMode = state.sortPrefs.maint || 'status';
-      const statusRank = { 'Due Soon': 0, 'Scheduled': 1, 'Done': 2 };
-
-      if (sortMode === 'status') {
-        filtered.sort((a, b) => (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9) || a.title.localeCompare(b.title));
-      } else if (sortMode === 'category') {
-        filtered.sort((a, b) => a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title));
-      } else if (sortMode === 'az') {
-        filtered.sort((a, b) => a.title.localeCompare(b.title));
-      } else if (sortMode === 'newest') {
-        filtered.sort((a, b) => (b.id || 0) - (a.id || 0));
-      }
-
-      filtered.forEach(item => {
-        const badgeClass = item.status === 'Done' ? 'badge-done' : (item.status === 'Due Soon' ? 'badge-due' : 'badge-scheduled');
-        const el = document.createElement('div');
-        el.className = 'list-item';
-        el.innerHTML = `
-          <div style="flex:1;">
-            <div style="font-weight:600; font-size:0.95rem;">${escapeHtml(item.title)}</div>
-            <div class="small-muted">${escapeHtml(item.cat)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
+      document.getElementById('maintFilters').innerHTML =
+        `<div class="pill pill-add" onclick="openMaintCatModal()">Add+</div>` +
+        `<div class="pill ${maintFilter === 'All' ? 'active' : ''}" onclick="setMaintFilter('All')">All</div>` +
+        cats.map(c => `
+          <div class="pill ${maintFilter === c.name ? 'active' : ''}" onclick="setMaintFilter('${escapeAttr(c.name)}')">
+            <span class="cat-dot" style="background:${c.color};"></span>${escapeHtml(c.name)}
           </div>
-          <span class="badge ${badgeClass}" onclick="cycleMaintStatus(${item.id})">${item.status}</span>
-          <button class="btn btn-secondary btn-sm" onclick="deleteMaint(${item.id})">✕</button>
-        `;
-        list.appendChild(el);
-      });
-    }
+        `).join('');
 
+      const sel = document.getElementById('maintCat');
+      const prev = sel.value;
+      sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      if (prev && cats.some(c => c.name === prev)) sel.value = prev;
+
+      const filtered = maintFilter === 'All' ? [...state.maint] : state.maint.filter(m => m.cat === maintFilter);
+      const rank = { 'Due Soon': 0, 'Scheduled': 1, 'Done': 2 };
+      const mode = state.sortPrefs.maint;
+      if (mode === 'status') filtered.sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || a.title.localeCompare(b.title));
+      if (mode === 'category') filtered.sort((a, b) => a.cat.localeCompare(b.cat) || a.title.localeCompare(b.title));
+      if (mode === 'az') filtered.sort((a, b) => a.title.localeCompare(b.title));
+      if (mode === 'newest') filtered.sort((a, b) => (b.id || 0) - (a.id || 0));
+
+      document.getElementById('maintList').innerHTML = filtered.map(item => {
+        const bc = item.status === 'Done' ? 'badge-done' : (item.status === 'Due Soon' ? 'badge-due' : 'badge-scheduled');
+        return `
+          <div class="list-item">
+            <div class="item-main" style="width:100%; justify-content:space-between;">
+              <div>
+                <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+                <div class="small-muted"><span class="cat-dot" style="background:${getCatColor(item.cat)}; margin-right:4px;"></span>${escapeHtml(item.cat)}${item.note ? ' • ' + escapeHtml(item.note) : ''}</div>
+              </div>
+              <div class="row">
+                <span class="badge ${bc}" onclick="cycleMaintStatus(${item.id})">${item.status}</span>
+                <button class="btn btn-secondary btn-sm" onclick="deleteMaint(${item.id})">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function setMaintFilter(cat) { maintFilter = cat; renderMaint(); }
     function addMaintItem() {
       const title = document.getElementById('maintTitle').value.trim();
       const cat = document.getElementById('maintCat').value;
@@ -871,259 +846,273 @@
       document.getElementById('maintNote').value = '';
       saveState(); renderMaint();
     }
-
     function cycleMaintStatus(id) {
-      const item = state.maint.find(m => m.id === id);
-      if (!item) return;
+      const it = state.maint.find(m => m.id === id);
+      if (!it) return;
       const order = ['Scheduled', 'Due Soon', 'Done'];
-      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      it.status = order[(order.indexOf(it.status) + 1) % order.length];
       saveState(); renderMaint();
     }
+    function deleteMaint(id) { state.maint = state.maint.filter(m => m.id !== id); saveState(); renderMaint(); }
 
-    function deleteMaint(id) {
-      state.maint = state.maint.filter(m => m.id !== id);
-      saveState(); renderMaint();
+    function openMaintCatModal() { renderMaintCatModal(); document.getElementById('maintCatModal').classList.add('open'); }
+    function closeMaintCatModal() { document.getElementById('maintCatModal').classList.remove('open'); }
+    function saveMaintCategory() {
+      const name = document.getElementById('newCatName').value.trim();
+      const color = document.getElementById('newCatColor').value || '#38bdf8';
+      if (!name) return;
+      const existing = state.maintCategories.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.color = color;
+      else state.maintCategories.push({ name, color });
+      document.getElementById('newCatName').value = '';
+      saveState(); renderMaint(); renderMaintCatModal();
+    }
+    function deleteMaintCategory(name) {
+      const inUse = state.maint.some(m => m.cat === name);
+      if (inUse) { alert('Category is still in use by a maintenance task.'); return; }
+      state.maintCategories = state.maintCategories.filter(c => c.name !== name);
+      saveState(); renderMaint(); renderMaintCatModal();
+    }
+    function renderMaintCatModal() {
+      document.getElementById('maintCatList').innerHTML = state.maintCategories.map(c => {
+        const inUse = state.maint.some(m => m.cat === c.name);
+        return `
+          <div class="list-item" style="margin-bottom:6px;">
+            <div class="item-main" style="width:100%; justify-content:space-between;">
+              <span><span class="cat-dot" style="background:${c.color}; margin-right:6px;"></span>${escapeHtml(c.name)}</span>
+              <button class="btn btn-secondary btn-sm" onclick="deleteMaintCategory('${escapeAttr(c.name)}')" ${inUse ? 'disabled' : ''}>${inUse ? 'In Use' : 'Delete'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    // --- 3. GEAR ---
+    // --- GEAR (SHARED CATALOG + PER-LIST PACKED STATE + LINKED BATTERIES) ---
+    function getAllListNames() {
+      return Array.from(new Set([...Object.keys(state.gearLists), ...Object.keys(state.customLists)]));
+    }
+
     function renderGear() {
-      const select = document.getElementById('gearListSelect');
       const names = Object.keys(state.gearLists);
       if (!state.gearLists[state.activeGearList]) state.activeGearList = names[0];
+      const listName = state.activeGearList;
+      state.gearPackedByList[listName] = state.gearPackedByList[listName] || {};
 
-      select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === state.activeGearList ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      document.getElementById('gearListSelect').innerHTML = names.map(n =>
+        `<option value="${escapeHtml(n)}" ${n === listName ? 'selected' : ''}>${escapeHtml(n)}</option>`
+      ).join('');
 
-      const items = [...(state.gearLists[state.activeGearList] || [])];
-      const packed = items.filter(i => i.packed).length;
-      const pct = items.length ? Math.round((packed / items.length) * 100) : 0;
-
-      document.getElementById('gearProgressText').textContent = `${packed} / ${items.length} Packed`;
+      const ids = state.gearLists[listName] || [];
+      const items = ids.map(id => state.gearCatalog.find(g => g.id === id)).filter(Boolean);
+      const packedCount = items.filter(g => !!state.gearPackedByList[listName][g.id]).length;
+      const pct = items.length ? Math.round((packedCount / items.length) * 100) : 0;
+      document.getElementById('gearProgressText').textContent = `${packedCount} / ${items.length} Packed`;
       document.getElementById('gearPctText').textContent = `${pct}%`;
       document.getElementById('gearProgressBar').style.width = pct + '%';
 
-      const sortMode = state.sortPrefs.gear || 'unpacked';
-      if (sortMode === 'unpacked') {
-        items.sort((a, b) => Number(a.packed) - Number(b.packed));
-      } else if (sortMode === 'az') {
-        items.sort((a, b) => a.text.localeCompare(b.text));
-      }
+      const sorted = [...items];
+      const mode = state.sortPrefs.gear;
+      if (mode === 'unpacked') sorted.sort((a, b) => Number(!!state.gearPackedByList[listName][a.id]) - Number(!!state.gearPackedByList[listName][b.id]));
+      if (mode === 'az') sorted.sort((a, b) => a.text.localeCompare(b.text));
 
-      const list = document.getElementById('gearList');
-      list.innerHTML = '';
-      items.forEach(item => {
-        const el = document.createElement('div');
-        el.className = 'list-item' + (item.packed ? ' done' : '');
-        el.innerHTML = `
-          <div class="checkbox" onclick="toggleGear(${item.id})">${item.packed ? '✓' : ''}</div>
-          <div class="item-text">${escapeHtml(item.text)}</div>
-          <button class="btn btn-secondary btn-sm" onclick="deleteGear(${item.id})">✕</button>
+      const linkedBatts = state.batteries.filter(b => (b.lists || []).includes(listName));
+
+      let html = sorted.map(g => {
+        const packed = !!state.gearPackedByList[listName][g.id];
+        const listCount = Object.values(state.gearLists).filter(arr => arr.includes(g.id)).length;
+        return `
+          <div class="list-item ${packed ? 'done' : ''}">
+            <div class="item-main">
+              <div class="checkbox" onclick="toggleGearPacked(${g.id})">${packed ? '✓' : ''}</div>
+              <div class="item-text">
+                ${escapeHtml(g.text)}
+                <div class="small-muted">${listCount > 1 ? `Shared across ${listCount} lists` : 'Single list'}</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="openGearLinkModal(${g.id})">Lists</button>
+              <button class="btn btn-secondary btn-sm" onclick="removeGearFromList(${g.id})">✕</button>
+            </div>
+          </div>
         `;
-        list.appendChild(el);
-      });
+      }).join('');
+
+      if (linkedBatts.length) {
+        html += `<div class="small-muted" style="margin:12px 0 6px; font-weight:700;">Linked Batteries in ${escapeHtml(listName)}</div>`;
+        html += linkedBatts.map(b => {
+          const d = daysSince(b.lastCharged);
+          const overdue = d !== null && d >= 30;
+          return `
+            <div class="batt-item ${overdue ? 'overdue' : ''}">
+              <div class="row space-between">
+                <div><strong>🔋 ${escapeHtml(b.device)}</strong><div class="small-muted">${escapeHtml(b.type)} • ${d === null ? 'No date' : d + 'd ago'}</div></div>
+                <button class="btn btn-success btn-sm" onclick="markBattCharged(${b.id})">Charged Today</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('gearList').innerHTML = html;
     }
 
-    function switchGearList(name) {
-      state.activeGearList = name;
-      saveState(); renderGear();
-    }
-
+    function switchGearList(name) { state.activeGearList = name; saveState(); renderGear(); }
     function createGearList() {
-      const name = prompt('New packing list name:');
+      const name = prompt('New gear list name:');
       if (!name || !name.trim()) return;
       const clean = name.trim();
       if (!state.gearLists[clean]) state.gearLists[clean] = [];
       state.activeGearList = clean;
       saveState(); renderGear();
     }
-
     function addGearItem() {
       const input = document.getElementById('gearInput');
       const text = input.value.trim();
       if (!text) return;
-      state.gearLists[state.activeGearList].push({ id: Date.now(), text, packed: false });
+      const existing = state.gearCatalog.find(g => g.text.toLowerCase() === text.toLowerCase());
+      const id = existing ? existing.id : Date.now();
+      if (!existing) state.gearCatalog.push({ id, text });
+      if (!state.gearLists[state.activeGearList].includes(id)) state.gearLists[state.activeGearList].push(id);
       input.value = '';
       saveState(); renderGear();
     }
-
-    function toggleGear(id) {
-      const item = state.gearLists[state.activeGearList].find(i => i.id === id);
-      if (item) { item.packed = !item.packed; saveState(); renderGear(); }
-    }
-
-    function deleteGear(id) {
-      state.gearLists[state.activeGearList] = state.gearLists[state.activeGearList].filter(i => i.id !== id);
+    function toggleGearPacked(id) {
+      const ln = state.activeGearList;
+      state.gearPackedByList[ln] = state.gearPackedByList[ln] || {};
+      state.gearPackedByList[ln][id] = !state.gearPackedByList[ln][id];
       saveState(); renderGear();
     }
-
+    function removeGearFromList(id) {
+      state.gearLists[state.activeGearList] = state.gearLists[state.activeGearList].filter(x => x !== id);
+      saveState(); renderGear();
+    }
     function unpackAllGear() {
-      state.gearLists[state.activeGearList].forEach(i => i.packed = false);
+      state.gearPackedByList[state.activeGearList] = {};
       saveState(); renderGear();
     }
+    function openGearLinkModal(id) {
+      editingGearId = id;
+      const item = state.gearCatalog.find(g => g.id === id);
+      if (!item) return;
+      document.getElementById('gearLinkTitle').textContent = item.text;
+      const allLists = Object.keys(state.gearLists);
+      document.getElementById('gearLinkChecks').innerHTML = allLists.map(name => {
+        const checked = (state.gearLists[name] || []).includes(id) ? 'checked' : '';
+        return `<label class="check-chip"><input type="checkbox" data-list="${escapeHtml(name)}" ${checked}/><span>${escapeHtml(name)}</span></label>`;
+      }).join('');
+      document.getElementById('gearLinkModal').classList.add('open');
+    }
+    function closeGearLinkModal() { editingGearId = null; document.getElementById('gearLinkModal').classList.remove('open'); }
+    function saveGearLinks() {
+      if (editingGearId === null) return;
+      document.querySelectorAll('#gearLinkChecks input[type="checkbox"]').forEach(cb => {
+        const name = cb.getAttribute('data-list');
+        const arr = state.gearLists[name] || [];
+        if (cb.checked && !arr.includes(editingGearId)) arr.push(editingGearId);
+        if (!cb.checked) state.gearLists[name] = arr.filter(x => x !== editingGearId);
+      });
+      saveState(); renderGear(); closeGearLinkModal();
+    }
 
-    // --- 4. BATTERY INVENTORY ---
+    // --- BATTERIES ---
     function daysSince(dateStr) {
       if (!dateStr) return null;
       const then = new Date(dateStr + 'T00:00:00');
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
+      const now = new Date(); now.setHours(0, 0, 0, 0);
       return Math.max(0, Math.floor((now - then) / 86400000));
     }
-
     function setBattFilter(cat, el) {
       battFilter = cat;
       document.querySelectorAll('#battFilters .pill').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
       renderBatt();
     }
-
     function renderBatt() {
-      const list = document.getElementById('battList');
-      list.innerHTML = '';
       const all = state.batteries || [];
-      const overdueCount = all.filter(b => {
-        const d = daysSince(b.lastCharged);
-        return d !== null && d >= 30;
-      }).length;
-
+      const overdueCount = all.filter(b => { const d = daysSince(b.lastCharged); return d !== null && d >= 30; }).length;
       document.getElementById('battSummaryText').textContent = `${all.length} Batteries Tracked`;
-      document.getElementById('battAlertText').textContent = overdueCount > 0
-        ? `${overdueCount} pack${overdueCount === 1 ? '' : 's'} overdue (30+ days since charge)`
-        : 'All packs charged within 30 days';
+      document.getElementById('battAlertText').textContent = overdueCount > 0 ? `${overdueCount} overdue (30+ days)` : 'All packs charged within 30 days';
 
       const filtered = battFilter === 'All' ? [...all] : all.filter(b => b.mount === battFilter);
-      const sortMode = state.sortPrefs.batt || 'overdue';
-      const statusRank = { 'Low': 0, 'Needs Charge': 1, 'In Use': 2, 'Charged': 3 };
+      const rank = { 'Low': 0, 'Needs Charge': 1, 'In Use': 2, 'Charged': 3 };
+      const mode = state.sortPrefs.batt;
+      if (mode === 'overdue') filtered.sort((a, b) => (daysSince(b.lastCharged) ?? 999999) - (daysSince(a.lastCharged) ?? 999999));
+      if (mode === 'status') filtered.sort((a, b) => (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || a.device.localeCompare(b.device));
+      if (mode === 'az') filtered.sort((a, b) => a.device.localeCompare(b.device));
+      if (mode === 'mount') filtered.sort((a, b) => a.mount.localeCompare(b.mount));
+      if (mode === 'charges') filtered.sort((a, b) => (Number(b.charges) || 0) - (Number(a.charges) || 0));
 
-      if (sortMode === 'overdue') {
-        filtered.sort((a, b) => {
-          const da = daysSince(a.lastCharged) ?? 999999;
-          const db = daysSince(b.lastCharged) ?? 999999;
-          return db - da;
-        });
-      } else if (sortMode === 'status') {
-        filtered.sort((a, b) => (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9) || a.device.localeCompare(b.device));
-      } else if (sortMode === 'az') {
-        filtered.sort((a, b) => a.device.localeCompare(b.device));
-      } else if (sortMode === 'mount') {
-        filtered.sort((a, b) => a.mount.localeCompare(b.mount) || a.device.localeCompare(b.device));
-      } else if (sortMode === 'charges') {
-        filtered.sort((a, b) => (Number(b.charges) || 0) - (Number(a.charges) || 0));
-      }
-
-      filtered.forEach(item => {
-        const days = daysSince(item.lastCharged);
-        const isOverdue = days !== null && days >= 30;
-        const statusClass = item.status === 'Charged' ? 'badge-done'
-          : (item.status === 'In Use' ? 'badge-scheduled'
-          : (item.status === 'Low' ? 'badge-danger' : 'badge-due'));
-
-        const ageBadge = days === null
-          ? `<span class="badge badge-due">No date</span>`
-          : (isOverdue
-              ? `<span class="badge badge-danger">⚠ ${days}d ago</span>`
-              : `<span class="badge badge-done">${days === 0 ? 'Today' : days + 'd ago'}</span>`);
-
-        const charges = Number.isFinite(Number(item.charges)) ? Number(item.charges) : 0;
-
-        const el = document.createElement('div');
-        el.className = 'batt-item' + (isOverdue ? ' overdue' : '');
-        el.innerHTML = `
-          <div class="row space-between" style="align-items:flex-start;">
-            <div style="flex:1;">
-              <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(item.device)}</div>
-              <div class="small-muted">${escapeHtml(item.type)} • ${escapeHtml(item.mount)}</div>
+      document.getElementById('battList').innerHTML = filtered.map(item => {
+        const d = daysSince(item.lastCharged);
+        const overdue = d !== null && d >= 30;
+        const sc = item.status === 'Charged' ? 'badge-done' : (item.status === 'In Use' ? 'badge-scheduled' : (item.status === 'Low' ? 'badge-danger' : 'badge-due'));
+        const listsText = (item.lists || []).length ? ` • Lists: ${item.lists.join(', ')}` : '';
+        return `
+          <div class="batt-item ${overdue ? 'overdue' : ''}">
+            <div class="row space-between" style="align-items:flex-start;">
+              <div>
+                <strong>${escapeHtml(item.device)}</strong>
+                <div class="small-muted">${escapeHtml(item.type)} • ${escapeHtml(item.mount)}${escapeHtml(listsText)}</div>
+              </div>
+              <span class="badge ${sc}" onclick="cycleBattStatus(${item.id})">${escapeHtml(item.status)}</span>
             </div>
-            <span class="badge ${statusClass}" onclick="cycleBattStatus(${item.id})">${escapeHtml(item.status)}</span>
-          </div>
-          <div class="row space-between wrap">
-            <div class="row" style="gap:6px; flex-wrap:wrap;">
-              <span class="small-muted">Last charged: <strong>${escapeHtml(item.lastCharged || '—')}</strong></span>
-              ${ageBadge}
-              <span class="small-muted">• Charges: <strong>${charges}</strong></span>
-            </div>
-            <div class="row" style="gap:6px;">
-              <button class="btn btn-success btn-sm" onclick="markBattCharged(${item.id})">Charged Today</button>
-              <button class="btn btn-secondary btn-sm" onclick="openEditBattModal(${item.id})">Edit</button>
-              <button class="btn btn-secondary btn-sm" onclick="deleteBatt(${item.id})">✕</button>
+            <div class="row space-between wrap">
+              <span class="small-muted">Last: <strong>${escapeHtml(item.lastCharged || '—')}</strong> (${d === null ? 'no date' : d + 'd'}) • Charges: <strong>${item.charges || 0}</strong></span>
+              <div class="row">
+                <button class="btn btn-success btn-sm" onclick="markBattCharged(${item.id})">Charged Today</button>
+                <button class="btn btn-secondary btn-sm" onclick="openEditBattModal(${item.id})">Edit</button>
+                <button class="btn btn-secondary btn-sm" onclick="deleteBatt(${item.id})">✕</button>
+              </div>
             </div>
           </div>
         `;
-        list.appendChild(el);
-      });
+      }).join('');
     }
-
     function addBattItem() {
       const device = document.getElementById('battDevice').value.trim();
       const type = document.getElementById('battType').value.trim();
       const mount = document.getElementById('battClass').value;
       const lastCharged = document.getElementById('battDate').value || todayISO();
       if (!device || !type) return;
-
       const d = daysSince(lastCharged);
-      state.batteries.unshift({
-        id: Date.now(),
-        device,
-        type,
-        mount,
-        lastCharged,
-        status: d !== null && d >= 30 ? 'Needs Charge' : 'Charged',
-        charges: 1
-      });
+      state.batteries.unshift({ id: Date.now(), device, type, mount, lastCharged, status: d !== null && d >= 30 ? 'Needs Charge' : 'Charged', charges: 1, lists: [state.activeGearList] });
       document.getElementById('battDevice').value = '';
       document.getElementById('battType').value = '';
-      document.getElementById('battDate').value = todayISO();
-      saveState(); renderBatt();
+      saveState(); renderBatt(); renderGear();
     }
-
     function openEditBattModal(id) {
-      const item = (state.batteries || []).find(b => b.id === id);
+      const item = state.batteries.find(b => b.id === id);
       if (!item) return;
       editingBattId = id;
-      document.getElementById('editBattDevice').value = item.device || '';
-      document.getElementById('editBattType').value = item.type || '';
-      document.getElementById('editBattClass').value = item.mount || 'Standard Removable';
+      document.getElementById('editBattDevice').value = item.device;
+      document.getElementById('editBattType').value = item.type;
+      document.getElementById('editBattClass').value = item.mount;
       document.getElementById('editBattDate').value = item.lastCharged || todayISO();
-      document.getElementById('editBattStatus').value = item.status || 'Charged';
-      document.getElementById('editBattCharges').value = Number.isFinite(Number(item.charges)) ? Number(item.charges) : 0;
+      document.getElementById('editBattStatus').value = item.status;
+      document.getElementById('editBattCharges').value = item.charges || 0;
+      const allLists = getAllListNames();
+      document.getElementById('editBattLinks').innerHTML = allLists.map(name => {
+        const checked = (item.lists || []).includes(name) ? 'checked' : '';
+        return `<label class="check-chip"><input type="checkbox" data-list="${escapeHtml(name)}" ${checked}/><span>${escapeHtml(name)}</span></label>`;
+      }).join('');
       document.getElementById('editBattModal').classList.add('open');
     }
-
-    function closeEditBattModal() {
-      editingBattId = null;
-      document.getElementById('editBattModal').classList.remove('open');
-    }
-
+    function closeEditBattModal() { editingBattId = null; document.getElementById('editBattModal').classList.remove('open'); }
     function saveBattEdit() {
-      if (editingBattId === null) return;
-      const item = (state.batteries || []).find(b => b.id === editingBattId);
+      const item = state.batteries.find(b => b.id === editingBattId);
       if (!item) return;
-
-      const device = document.getElementById('editBattDevice').value.trim();
-      const type = document.getElementById('editBattType').value.trim();
-      if (!device || !type) return;
-
-      const chargesVal = parseInt(document.getElementById('editBattCharges').value, 10);
-      item.device = device;
-      item.type = type;
+      item.device = document.getElementById('editBattDevice').value.trim() || item.device;
+      item.type = document.getElementById('editBattType').value.trim() || item.type;
       item.mount = document.getElementById('editBattClass').value;
-      item.lastCharged = document.getElementById('editBattDate').value || item.lastCharged || todayISO();
+      item.lastCharged = document.getElementById('editBattDate').value || todayISO();
       item.status = document.getElementById('editBattStatus').value;
-      item.charges = Number.isNaN(chargesVal) ? 0 : Math.max(0, chargesVal);
-
-      saveState();
-      renderBatt();
-      closeEditBattModal();
+      item.charges = Math.max(0, parseInt(document.getElementById('editBattCharges').value, 10) || 0);
+      item.lists = Array.from(document.querySelectorAll('#editBattLinks input:checked')).map(cb => cb.getAttribute('data-list'));
+      saveState(); renderBatt(); renderGear(); closeEditBattModal();
     }
-
     function markBattCharged(id) {
       const item = state.batteries.find(b => b.id === id);
       if (!item) return;
-      item.lastCharged = todayISO();
-      item.status = 'Charged';
-      item.charges = (item.charges || 0) + 1;
-      saveState(); renderBatt();
+      item.lastCharged = todayISO(); item.status = 'Charged'; item.charges = (item.charges || 0) + 1;
+      saveState(); renderBatt(); renderGear();
     }
-
     function cycleBattStatus(id) {
       const item = state.batteries.find(b => b.id === id);
       if (!item) return;
@@ -1131,114 +1120,147 @@
       item.status = order[(order.indexOf(item.status) + 1) % order.length];
       saveState(); renderBatt();
     }
+    function deleteBatt(id) { state.batteries = state.batteries.filter(b => b.id !== id); saveState(); renderBatt(); renderGear(); }
 
-    function deleteBatt(id) {
-      state.batteries = state.batteries.filter(b => b.id !== id);
-      saveState(); renderBatt();
-    }
-
-    // --- 5. CALCULATOR ---
-    function switchCalcMode(mode, el) {
-      document.querySelectorAll('#tab-calc .pill').forEach(p => p.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById('calc-std').style.display = mode === 'std' ? 'block' : 'none';
-      document.getElementById('calc-conv').style.display = mode === 'conv' ? 'block' : 'none';
-      document.getElementById('calc-tip').style.display = mode === 'tip' ? 'block' : 'none';
-    }
-
-    let calcBuffer = '';
-    function calcInput(val) {
-      calcBuffer += val;
-      document.getElementById('calcVal').textContent = calcBuffer || '0';
-    }
-    function calcClear() {
-      calcBuffer = '';
-      document.getElementById('calcExpr').textContent = '';
-      document.getElementById('calcVal').textContent = '0';
-    }
-    function calcBackspace() {
-      calcBuffer = calcBuffer.slice(0, -1);
-      document.getElementById('calcVal').textContent = calcBuffer || '0';
-    }
-    function calcEqual() {
-      if (!calcBuffer) return;
-      try {
-        const expr = calcBuffer.replace(/[^0-9+\-*/.%()]/g, '');
-        const res = Function('"use strict";return (' + expr + ')')();
-        document.getElementById('calcExpr').textContent = calcBuffer + ' =';
-        calcBuffer = String(Number(res.toFixed(8)));
-        document.getElementById('calcVal').textContent = calcBuffer;
-      } catch {
-        document.getElementById('calcVal').textContent = 'Error';
-        calcBuffer = '';
-      }
-    }
-
-    function runConvert(src) {
-      const type = document.getElementById('convType').value;
-      const a = document.getElementById('convInputA');
-      const b = document.getElementById('convInputB');
-      const la = document.getElementById('convLabelA');
-      const lb = document.getElementById('convLabelB');
-
-      const labels = {
-        'mi-km': ['Miles', 'Kilometers'],
-        'lb-kg': ['Pounds', 'Kilograms'],
-        'f-c': ['°Fahrenheit', '°Celsius'],
-        'in-cm': ['Inches', 'Centimeters']
+    // --- CUSTOM LISTS + REFERENCE PHOTOS + CROSS-COPY ---
+    function handleListPhotoSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 320;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingListPhoto = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('listPhotoStatus').textContent = 'Photo ready';
+        };
+        img.src = reader.result;
       };
-      la.textContent = labels[type][0];
-      lb.textContent = labels[type][1];
-
-      if (!src) { a.value = ''; b.value = ''; return; }
-      const val = parseFloat(src === 'a' ? a.value : b.value);
-      if (isNaN(val)) { (src === 'a' ? b : a).value = ''; return; }
-
-      let out = 0;
-      if (type === 'mi-km') out = src === 'a' ? val * 1.60934 : val / 1.60934;
-      if (type === 'lb-kg') out = src === 'a' ? val * 0.453592 : val / 0.453592;
-      if (type === 'f-c') out = src === 'a' ? (val - 32) * 5/9 : (val * 9/5) + 32;
-      if (type === 'in-cm') out = src === 'a' ? val * 2.54 : val / 2.54;
-      (src === 'a' ? b : a).value = Number(out.toFixed(2));
+      reader.readAsDataURL(file);
     }
 
-    function runTip() {
-      const bill = parseFloat(document.getElementById('tipBill').value) || 0;
-      const pct = parseFloat(document.getElementById('tipPct').value) || 0;
-      const people = Math.max(1, parseInt(document.getElementById('tipPeople').value) || 1);
-      const tip = bill * (pct / 100);
-      const total = bill + tip;
-      document.getElementById('tipOut').textContent = '$' + tip.toFixed(2);
-      document.getElementById('tipTotal').textContent = '$' + total.toFixed(2);
-      document.getElementById('tipEach').textContent = '$' + (total / people).toFixed(2);
+    function renderCustomLists() {
+      const names = Object.keys(state.customLists);
+      if (!state.customLists[state.activeCustomList]) state.activeCustomList = names[0];
+      const listName = state.activeCustomList;
+
+      document.getElementById('customListSelect').innerHTML = names.map(n =>
+        `<option value="${escapeHtml(n)}" ${n === listName ? 'selected' : ''}>${escapeHtml(n)}</option>`
+      ).join('');
+
+      const items = state.customLists[listName] || [];
+      const sum = items.reduce((acc, it) => acc + (parseFloat(String(it.value || '').replace(/[^0-9.]/g, '')) || 0), 0);
+      document.getElementById('customListTotal').textContent = `${items.length} items • $${sum.toFixed(2)} estimated value`;
+
+      document.getElementById('customListItems').innerHTML = items.map(it => `
+        <div class="list-item ${it.done ? 'done' : ''}">
+          <div class="item-main" style="align-items:flex-start;">
+            <div class="checkbox" onclick="toggleCustomItem(${it.id})">${it.done ? '✓' : ''}</div>
+            ${it.photo ? `<img class="thumb" src="${it.photo}" alt="Reference" />` : ''}
+            <div style="flex:1;">
+              <div class="item-text" style="font-weight:600;">${escapeHtml(it.text)} ${it.value ? `<span class="badge badge-scheduled">${escapeHtml(it.value)}</span>` : ''}</div>
+              ${it.note ? `<div class="small-muted">${escapeHtml(it.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="row wrap">
+            <button class="btn btn-secondary btn-sm" onclick="copyListItemToGear(${it.id})">→ Gear</button>
+            <button class="btn btn-secondary btn-sm" onclick="copyListItemToTracker(${it.id})">→ Tracker</button>
+            ${it.photo ? `<button class="btn btn-secondary btn-sm" onclick="clearListItemPhoto(${it.id})">Clear Photo</button>` : ''}
+            <button class="btn btn-secondary btn-sm" onclick="deleteCustomItem(${it.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function switchCustomList(name) { state.activeCustomList = name; saveState(); renderCustomLists(); }
+    function createCustomList() {
+      const name = prompt('New list name:');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!state.customLists[clean]) state.customLists[clean] = [];
+      state.activeCustomList = clean;
+      saveState(); renderCustomLists();
+    }
+    function addCustomListItem() {
+      const titleEl = document.getElementById('listItemTitle');
+      const valEl = document.getElementById('listItemValue');
+      const noteEl = document.getElementById('listItemNote');
+      const text = titleEl.value.trim();
+      if (!text) return;
+      state.customLists[state.activeCustomList].unshift({
+        id: Date.now(),
+        text,
+        value: valEl.value.trim(),
+        note: noteEl.value.trim(),
+        done: false,
+        photo: pendingListPhoto
+      });
+      titleEl.value = ''; valEl.value = ''; noteEl.value = ''; pendingListPhoto = '';
+      document.getElementById('listItemPhoto').value = '';
+      document.getElementById('listPhotoStatus').textContent = 'No photo attached';
+      saveState(); renderCustomLists();
+    }
+    function toggleCustomItem(id) {
+      const it = state.customLists[state.activeCustomList].find(x => x.id === id);
+      if (it) { it.done = !it.done; saveState(); renderCustomLists(); }
+    }
+    function clearListItemPhoto(id) {
+      const it = state.customLists[state.activeCustomList].find(x => x.id === id);
+      if (it) { it.photo = ''; saveState(); renderCustomLists(); }
+    }
+    function clearCheckedPhotos() {
+      const items = state.customLists[state.activeCustomList] || [];
+      const count = items.filter(x => x.done && x.photo).length;
+      if (!count) { alert('No checked items have photos to clear.'); return; }
+      if (!confirm(`Clear photos from ${count} checked item(s)?`)) return;
+      items.forEach(x => { if (x.done) x.photo = ''; });
+      saveState(); renderCustomLists();
+    }
+    function deleteCustomItem(id) {
+      state.customLists[state.activeCustomList] = state.customLists[state.activeCustomList].filter(x => x.id !== id);
+      saveState(); renderCustomLists();
+    }
+    function copyListItemToGear(id) {
+      const it = state.customLists[state.activeCustomList].find(x => x.id === id);
+      if (!it) return;
+      const existing = state.gearCatalog.find(g => g.text.toLowerCase() === it.text.toLowerCase());
+      const gid = existing ? existing.id : Date.now();
+      if (!existing) state.gearCatalog.push({ id: gid, text: it.text });
+      if (!state.gearLists[state.activeGearList].includes(gid)) state.gearLists[state.activeGearList].push(gid);
+      saveState(); renderGear();
+      alert(`Linked "${it.text}" to ${state.activeGearList}.`);
+    }
+    function copyListItemToTracker(id) {
+      const it = state.customLists[state.activeCustomList].find(x => x.id === id);
+      if (!it) return;
+      state.tracker.push({ id: Date.now(), text: it.text, done: false });
+      saveState(); renderTracker();
+      alert(`Added "${it.text}" to Tracker.`);
     }
 
-    // --- BACKUP MODAL ---
+    // --- BACKUP ---
     function openBackupModal() {
-      document.getElementById('backupArea').value = JSON.stringify(state, null, 2);
+      const lite = JSON.parse(JSON.stringify(state));
+      Object.values(lite.customLists || {}).forEach(arr => arr.forEach(it => { delete it.photo; }));
+      document.getElementById('backupArea').value = JSON.stringify(lite, null, 2);
       document.getElementById('backupModal').classList.add('open');
     }
-    function closeBackupModal() {
-      document.getElementById('backupModal').classList.remove('open');
-    }
+    function closeBackupModal() { document.getElementById('backupModal').classList.remove('open'); }
     function importBackup() {
       try {
         const parsed = JSON.parse(document.getElementById('backupArea').value);
-        if (!parsed.tracker || !parsed.maint || !parsed.gearLists) throw new Error('Invalid');
         state = ensureStateShape(parsed);
-        saveState();
-        renderAll();
-        closeBackupModal();
-      } catch {
-        alert('Invalid backup JSON.');
-      }
+        saveState(); renderAll(); closeBackupModal();
+      } catch { alert('Invalid backup JSON.'); }
     }
     function resetAllData() {
       if (!confirm('Reset all lists, logs, and batteries back to defaults?')) return;
       state = ensureStateShape(JSON.parse(JSON.stringify(defaultState)));
-      saveState();
-      renderAll();
-      closeBackupModal();
+      saveState(); renderAll(); closeBackupModal();
     }
 
     function escapeHtml(str) {
@@ -1250,11 +1272,16 @@
 
     function renderAll() {
       syncSortDropdowns();
+      renderBottomNav();
       renderTracker();
       renderMaint();
       renderGear();
       renderBatt();
+      renderCustomLists();
     }
+
+    document.getElementById('liveDate').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('battDate').value = todayISO();
     renderAll();
   </script>
 
